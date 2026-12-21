@@ -90,7 +90,7 @@ def test_languages_endpoint_and_rtl():
     assert res.status_code == 200
     body = res.json()
     codes = {lang["code"] for lang in body["languages"]}
-    assert {"en", "es", "fr", "pt", "it", "de", "sr", "ar", "ja", "hi", "el", "tr", "ur", "id", "ru"}.issubset(codes)
+    assert {"en", "es", "fr", "pt", "it", "de", "sr", "ar", "ja", "hi", "el", "tr", "ur", "id", "ru", "sw"}.issubset(codes)
 
     # Arabic & Urdu sessions should return rtl=True
     ar = client.post("/api/sessions", json={"guided_mode": True, "language": "ar"}).json()

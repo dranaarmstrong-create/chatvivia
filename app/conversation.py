@@ -210,9 +210,9 @@ class ConversationManager:
         elif current == IntakeStep.REPRODUCTIVE_HISTORY:
             state.profile.reproductive_history_raw = user_message
             lower = user_message.lower()
-            if any(k in lower for k in ["post-menop", "postmenop", "after menopause", "pós-menop", "postmenopauz", "nach den wechseljahren", "بعد انقطاع الطمث", "閉経後", "मेनोपॉज के बाद", "μετά την εμμηνόπαυση", "menopoz sonrası", "مینوپاز کے بعد", "pasca-menopause", "постменопауза"]):
+            if any(k in lower for k in ["post-menop", "postmenop", "after menopause", "pós-menop", "postmenopauz", "nach den wechseljahren", "بعد انقطاع الطمث", "閉経後", "मेनोपॉज के बाद", "μετά την εμμηνόπαυση", "menopoz sonrası", "مینوپاز کے بعد", "pasca-menopause", "постменопауза", "baada ya kukoma hedhi"]):
                 state.profile.is_postmenopausal = True
-            elif any(k in lower for k in ["pre-menop", "premenop", "pré-menop", "vor den wechseljahren", "قبل انقطاع الطمث", "閉経前", "πριν την εμμηνόπαυση", "menopoz öncesi", "مینوپاز سے پہلے", "pra-menopause", "пременопауза"]):
+            elif any(k in lower for k in ["pre-menop", "premenop", "pré-menop", "vor den wechseljahren", "قبل انقطاع الطمث", "閉経前", "πριν την εμμηνόπαυση", "menopoz öncesi", "مینوپاز سے پہلے", "pra-menopause", "пременопауза", "kabla ya kukoma hedhi"]):
                 state.profile.is_postmenopausal = False
             next_step = IntakeStep.LIFESTYLE
 

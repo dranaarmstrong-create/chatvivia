@@ -30,6 +30,7 @@ SUPPORTED_LANGUAGES: List[LanguageMeta] = [
     {"code": "ur", "name": "Urdu", "native_name": "اردو", "rtl": True},
     {"code": "id", "name": "Indonesian", "native_name": "Bahasa Indonesia", "rtl": False},
     {"code": "ru", "name": "Russian", "native_name": "Русский", "rtl": False},
+    {"code": "sw", "name": "Swahili", "native_name": "Kiswahili", "rtl": False},
 ]
 
 SUPPORTED_CODES = {lang["code"] for lang in SUPPORTED_LANGUAGES}
@@ -1608,6 +1609,107 @@ TRANSLATIONS: Dict[str, Dict] = {
             "guides_title": "Надёжные материалы по здоровью",
             "guides_caption": "Источники ВОЗ (WHO), NHS, CDC и ACS",
             "thinking": "Думаю…",
+        },
+    },
+    "sw": {
+        "disclaimer": (
+            "Kwa elimu na ufahamu wa afya pekee — ChatVivia haitoi utambuzi wa kitabibu wala haichukui nafasi ya daktari. "
+            "Tafadhali wasiliana na mtaalamu wa afya kwa dalili zozote."
+        ),
+        "emergency": (
+            "**Tafadhali tafuta msaada wa dharura wa kitabibu mara moja.**\n\n"
+            "Dalili unazoeleza (kama kutokwa na damu nyingi sana, maumivu makali ya ghafla, maumivu ya kifua, "
+            "kupumua kwa shida au kuzimia) zinahitaji uchunguzi wa haraka. Piga namba ya dharura ya eneo lako (**112** / **999**) au nenda hospitali iliyo karibu mara moja."
+        ),
+        "greeting_guided": (
+            "Habari na karibu **ChatVivia**, msaidizi wako wa ufahamu wa mapema na msaada kuhusu saratani za wanawake.\n\n"
+            "Ninaweza kukuongoza kupitia **ukaguzi mfupi wa faragha wa maswali 5** (umri, historia ya familia, historia ya uzazi, "
+            "mtindo wa maisha na dalili) kisha nikushirikishe mwongozo wa uchunguzi wa kinga na vyanzo vya kuaminika.\n\n"
+            "*Mazungumzo yako hukaa kwenye kumbukumbu ya muda pekee na hayahifadhiwi kamwe. Hii ni elimu ya afya pekee, si utambuzi wa kitabibu.*"
+        ),
+        "greeting_free": (
+            "Habari na karibu **ChatVivia**. Niulize chochote kuhusu **saratani ya matiti, shingo ya kizazi, ovari au mji wa mimba**, "
+            "dalili za mapema na uchunguzi wa kinga."
+        ),
+        "steps": {
+            "age": (
+                "Kwanza, una **umri** gani (au kundi gani la umri)? Hii husaidia kuboresha mwongozo wa uchunguzi wa kinga.",
+                [("Chini ya 25", "Nina umri wa miaka 22"), ("25–39", "Nina umri wa miaka 32"), ("40–49", "Nina umri wa miaka 44"), ("50–64", "Nina umri wa miaka 56"), ("65+", "Nina umri wa miaka 68")],
+            ),
+            "family_history": (
+                "Asante. Je, kuna **historia ya familia** ya saratani ya matiti, ovari, mji wa mimba au shingo ya kizazi (au BRCA / ugonjwa wa Lynch)?",
+                [
+                    ("Hakuna historia ya familia", "Hakuna historia ya saratani katika familia"),
+                    ("Saratani ya matiti katika familia", "Mama au dada yangu aliwahi kupata saratani ya matiti"),
+                    ("Saratani ya ovari / mji wa mimba", "Historia ya familia ya saratani ya ovari au mji wa mimba"),
+                    ("BRCA / ugonjwa wa Lynch", "Kuna BRCA au ugonjwa wa Lynch katika familia"),
+                    ("Sina uhakika", "Sina uhakika kuhusu historia ya familia"),
+                ],
+            ),
+            "reproductive_history": (
+                "Kuhusu **historia yako ya hedhi na uzazi**, je, uko kabla au baada ya kukoma hedhi (menopause), na je, unafanya uchunguzi wa shingo ya kizazi (Pap/HPV) mara kwa mara?",
+                [
+                    ("Kabla ya kukoma hedhi, uchunguzi wa mara kwa mara", "Kabla ya kukoma hedhi na ninafanya uchunguzi wa shingo ya kizazi"),
+                    ("Kabla ya kukoma hedhi, nimechelewa uchunguzi", "Kabla ya kukoma hedhi na nimechelewa uchunguzi"),
+                    ("Baada ya kukoma hedhi", "Nimekomaa hedhi (baada ya kukoma hedhi)"),
+                    ("Ruka swali", "Ningependa kuruka swali hili"),
+                ],
+            ),
+            "lifestyle": (
+                "Je, kuna **mambo ya mtindo wa maisha** ungependa tuzingatie (uvutaji sigara, pombe, mazoezi)?",
+                [
+                    ("Sivuti sigara, nafanya mazoezi", "Sivuti sigara, nafanya mazoezi mara kwa mara"),
+                    ("Ninavuta sigara", "Ninavuta sigara kwa sasa"),
+                    ("Matumizi ya pombe mara kwa mara", "Ninatumia pombe mara kwa mara"),
+                    ("Mazoezi kidogo", "Sifanyi mazoezi ya kutosha"),
+                    ("Ruka swali", "Hakuna jambo maalum la kuongeza"),
+                ],
+            ),
+            "symptoms": (
+                "Mwisho, je, una **dalili zozote mpya au zinazoendelea** kwa sasa (kama uvimbe kwenye titi, kutokwa na damu ukeni isiyo ya kawaida, tumbo kujaa gesi kwa muda mrefu, maumivu ya nyonga, au hakuna)?",
+                [
+                    ("Hakuna dalili kwa sasa", "Sina dalili kwa sasa, najifunza kuhusu kinga"),
+                    ("Uvimbe kwenye titi / mabadiliko ya chuchu", "Nimehisi uvimbe mpya kwenye titi"),
+                    ("Kutokwa na damu ukeni isiyo ya kawaida", "Ninatokwa na damu ukeni isiyo ya kawaida"),
+                    ("Tumbo kujaa gesi muda mrefu / maumivu ya nyonga", "Tumbo linajaa gesi muda mrefu na nina maumivu ya nyonga"),
+                    ("Uchafu ukeni usio wa kawaida", "Nina uchafu ukeni usio wa kawaida"),
+                ],
+            ),
+        },
+        "post_replies": [
+            ("Maswali ya kumuuliza daktari", "Ni maswali gani nimuulize daktari wangu ninapoenda kliniki?"),
+            ("Dalili za mapema za saratani ya matiti", "Nieleze dalili za mapema za saratani ya matiti na mamogramu"),
+            ("Uchunguzi wa shingo ya kizazi na HPV", "Eleza uchunguzi wa shingo ya kizazi na chanjo ya HPV"),
+            ("Dalili za ovari na mji wa mimba", "Ni zipi dalili za tahadhari za saratani ya ovari na mji wa mimba?"),
+        ],
+        "risk": {
+            "low": ("Ufahamu wa Kawaida wa Kinga", "Kulingana na uliyoshiriki, hakuna dalili za tahadhari ya haraka zilizoonekana. Kuendelea na uchunguzi wa mara kwa mara ni hatua nzuri sana."),
+            "moderate": ("Ushauri wa Kumuona Daktari", "Umeshiriki baadhi ya dalili au mambo yanayostahili kuzungumza na daktari au daktari wa magonjwa ya wanawake."),
+            "high": ("Uchunguzi wa Haraka wa Daktari Unapendekezwa", "Baadhi ya dalili ulizotaja zinastahili kutathminiwa mapema na mtaalamu wa afya. Sababu nyingi si za saratani, na kupima mapema huleta amani ya moyo."),
+        },
+        "ui": {
+            "subtitle": "Ufahamu wa Mapema, Mwongozo wa Dalili na Elimu ya Kinga kwa Wanawake",
+            "privacy_pill": "🔒 Faragha · Haihifadhiwi",
+            "erase_btn": "Futa na Anza Upya",
+            "disclaimer_prefix": "Elimu ya afya pekee:",
+            "disclaimer_body": "ChatVivia haitoi utambuzi wa ugonjwa wala haichukui nafasi ya daktari. Kwa dalili za dharura, tafuta huduma ya hospitali mara moja.",
+            "step_prefix": "Ukaguzi wa Ufahamu · Hatua",
+            "of": "kati ya",
+            "skip_free": "Nenda kwa maswali huru",
+            "placeholder": "Andika jibu lako au uliza swali…",
+            "send": "Tuma",
+            "start_session": "Anza Mazungumzo",
+            "guided_btn": "Ukaguzi wa Hatua 5",
+            "free_btn": "Uliza Huru",
+            "signal_title": "Ishara ya Ufahamu",
+            "signal_pending": "Inasubiri",
+            "signal_headline_default": "Kamilisha ukaguzi au eleza dalili",
+            "signal_summary_default": "Mwongozo wako binafsi wa kinga (usio wa utambuzi) utaonekana hapa.",
+            "noted_factors": "Mambo Yaliyorekodiwa",
+            "screening_notes": "Mwongozo wa Uchunguzi",
+            "guides_title": "Miongozo ya Afya Inayoaminika",
+            "guides_caption": "Vyanzo kutoka WHO, NHS, CDC na ACS",
+            "thinking": "Inafikiria…",
         },
     },
 }
