@@ -17,6 +17,7 @@ from app.models import (
     IntakeStep,
     QuickReply,
     SessionState,
+    VisitPrepResponse,
 )
 from app.risk_engine import (
     evaluate_risk,
@@ -284,5 +285,56 @@ class ConversationManager:
             recommended_articles=articles,
             quick_replies=_post_replies(lang),
             mode=self.gemini.active_mode,
+            disclaimer=t["disclaimer"],
+        )
+
+    def build_visit_prep(self, session_id: str, target_language: Optional[str] = None) -> VisitPrepResponse:
+        """Build a structured, printable Doctor Visit Prep summary in the chosen language."""
+        self._cleanup_expired()
+        state = self._sessions.get(session_id)
+        if state is None:
+            raise KeyError(f"Session '{session_id}' not found or expired.")
+
+        lang = normalize_language(target_language or state.language)
+        meta = get_language_meta(lang)
+        t = get_translation(lang)
+
+        risk = evaluate_risk(state.profile, language=lang)
+        profile_lines: List[str] = []
+        if state.profile.age is not None:
+            profile_lines.append(f"Age: {state.profile.age} ({state.profile.age_group})")
+        elif state.profile.age_group:
+            profile_lines.append(f"Age group: {state.profile.age_group}")
+        if state.profile.family_history_raw:
+            profile_lines.append(f"Family history: {state.profile.family_history_raw}")
+        if state.profile.reproductive_history_raw:
+            profile_lines.append(f"Menstrual / reproductive history: {state.profile.reproductive_history_raw}")
+        if state.profile.lifestyle_raw:
+            profile_lines.append(f"Lifestyle: {state.profile.lifestyle_raw}")
+        if state.profile.symptoms_raw:
+            profile_lines.append(f"Reported symptoms: {state.profile.symptoms_raw}")
+        elif state.profile.symptoms:
+            profile_lines.append(f"Reported symptoms: {', '.join(state.profile.symptoms)}")
+        if not profile_lines:
+            profile_lines.append("General preventive oncology awareness visit")
+
+        questions = self.gemini.generate_doctor_questions(
+            profile=state.profile,
+            risk=risk,
+            target_language=lang,
+        )
+
+        return VisitPrepResponse(
+            session_id=state.session_id,
+            language=lang,
+            language_name=f"{meta['native_name']} ({meta['name']})",
+            rtl=meta["rtl"],
+            generated_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+            profile_summary=profile_lines,
+            risk_tier=risk.tier.value,
+            risk_headline=risk.headline,
+            risk_summary=risk.summary,
+            screening_notes=risk.screening_recommendations,
+            questions_for_doctor=questions,
             disclaimer=t["disclaimer"],
         )

@@ -19,6 +19,8 @@ from app.models import (
     ChatRequest,
     ChatResponse,
     StartSessionRequest,
+    VisitPrepRequest,
+    VisitPrepResponse,
 )
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -91,6 +93,13 @@ def create_app() -> FastAPI:
         if not deleted:
             raise HTTPException(status_code=404, detail="Session not found.")
         return {"deleted": True, "message": "Your session has been permanently cleared from memory."}
+
+    @app.post("/api/sessions/{session_id}/visit-prep", response_model=VisitPrepResponse)
+    def generate_visit_prep(session_id: str, payload: VisitPrepRequest = VisitPrepRequest()):
+        try:
+            return manager.build_visit_prep(session_id, target_language=payload.target_language)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     @app.get("/api/knowledge/articles", response_model=List[AwarenessArticle])
     def list_articles(

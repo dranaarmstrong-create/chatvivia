@@ -139,3 +139,28 @@ def test_multilingual_spanish_guided_flow_detects_high_risk():
     assert last["risk_assessment"]["tier"] == "high"
     assert "Consulta Médica Pronta" in last["risk_assessment"]["headline"]
 
+
+def test_doctor_visit_prep_endpoint_and_translation():
+    client = TestClient(create_app())
+    start = client.post("/api/sessions", json={"guided_mode": False, "language": "sw"}).json()
+    sid = start["session_id"]
+
+    client.post(
+        "/api/chat",
+        json={"session_id": sid, "message": "Nimehisi uvimbe mpya kwenye titi", "language": "sw"},
+    )
+
+    # Generate Doctor Visit Prep sheet translated into English for the doctor
+    prep = client.post(f"/api/sessions/{sid}/visit-prep", json={"target_language": "en"})
+    assert prep.status_code == 200
+    body = prep.json()
+    assert body["language"] == "en"
+    assert body["risk_tier"] == "high"
+    assert len(body["questions_for_doctor"]) >= 3
+    assert len(body["screening_notes"]) >= 1
+
+    # Unknown session returns 404
+    missing = client.post("/api/sessions/nonexistent/visit-prep", json={})
+    assert missing.status_code == 404
+
+

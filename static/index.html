@@ -19,7 +19,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♡</div>
         <div>
-          <h1>ChatVivia</h1>
+          <h1 id="brand-title">ChatVivia</h1>
           <p id="brand-subtitle" class="subtitle">Women's Oncology Early Awareness, Symptom Guidance &amp; Preventive Education</p>
         </div>
       </div>
@@ -31,6 +31,9 @@
             <option value="en">English</option>
           </select>
         </label>
+        <button id="clinic-modal-btn" class="btn btn-ghost" type="button" title="Preview white-label branding & embed for clinics">
+          🏥 For Clinics
+        </button>
         <span id="privacy-pill" class="pill pill-privacy" title="Sessions are stored only in RAM and never written to disk">
           🔒 Private · Not Saved
         </span>
@@ -114,6 +117,14 @@
             <h3 id="screening-notes-title">Preventive Screening Notes</h3>
             <ul id="risk-screening"></ul>
           </div>
+          <div class="card-actions">
+            <button id="visit-prep-btn" class="btn btn-primary btn-full" type="button">
+              📄 Doctor Visit Prep (PDF)
+            </button>
+            <a id="clinic-book-cta" class="btn btn-accent btn-full hidden" href="#" target="_blank" rel="noopener noreferrer">
+              Book a Screening / Consult ↗
+            </a>
+          </div>
         </div>
 
         <!-- Trusted Public-Health Articles -->
@@ -124,6 +135,113 @@
         </div>
       </aside>
     </main>
+  </div>
+
+  <!-- Clinic White-Label Demo & Embed Modal -->
+  <div id="clinic-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clinic-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="clinic-modal-title">🏥 ChatVivia for Clinics &amp; Hospitals</h2>
+          <p class="modal-subtitle">White-label 16-language women's oncology awareness for your website — zero patient data stored.</p>
+        </div>
+        <button id="clinic-modal-close" class="icon-close" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <form id="clinic-form" class="modal-form">
+        <label>
+          <span>Clinic / Hospital Name</span>
+          <input id="clinic-name-input" type="text" placeholder="e.g., Bloom Women's Health Clinic" />
+        </label>
+        <div class="form-row">
+          <label>
+            <span>Brand Accent Color</span>
+            <input id="clinic-color-input" type="color" value="#8e3b63" />
+          </label>
+          <label class="flex-1">
+            <span>Booking Button Label</span>
+            <input id="clinic-cta-input" type="text" value="Book a Screening / Consult" />
+          </label>
+        </div>
+        <label>
+          <span>Booking / Appointment URL</span>
+          <input id="clinic-book-input" type="url" placeholder="https://yourclinic.com/book-screening" />
+        </label>
+
+        <div class="modal-actions">
+          <button class="btn btn-primary" type="submit">Apply Live Preview</button>
+          <button id="clinic-reset-btn" class="btn btn-ghost" type="button">Reset to ChatVivia</button>
+        </div>
+      </form>
+
+      <div class="embed-box">
+        <div class="embed-header">
+          <strong>Website Embed Code &amp; Custom Demo Link</strong>
+          <button id="copy-embed-btn" class="link-btn" type="button">Copy Embed Code</button>
+        </div>
+        <textarea id="clinic-embed-code" rows="3" readonly></textarea>
+      </div>
+
+      <div class="modal-footer-cta">
+        <span>Interested in licensing ChatVivia for your clinic or health network?</span>
+        <a class="btn btn-secondary" href="mailto:ddranaarmstrong@gmail.com?subject=ChatVivia%20Clinic%20White-Label%20Inquiry">
+          Contact Us for Licensing →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Doctor Visit Prep (PDF) Modal -->
+  <div id="visit-prep-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="visit-prep-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header no-print">
+        <div>
+          <h2 id="visit-prep-title">📄 Doctor Visit Preparation Sheet</h2>
+          <p class="modal-subtitle">Bring this 1-page summary to your appointment — or translate it into your doctor's language.</p>
+        </div>
+        <button id="visit-prep-close" class="icon-close" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="prep-toolbar no-print">
+        <label class="prep-lang-label">
+          <span>Doctor's Language:</span>
+          <select id="prep-language-select"></select>
+        </label>
+        <div class="prep-toolbar-actions">
+          <button id="prep-refresh-btn" class="btn btn-ghost" type="button">Translate Sheet</button>
+          <button id="prep-print-btn" class="btn btn-primary" type="button">🖨️ Print / Save as PDF</button>
+        </div>
+      </div>
+
+      <div id="printable-prep-sheet" class="prep-sheet">
+        <div class="prep-sheet-header">
+          <div>
+            <h3 id="prep-brand-name">ChatVivia — Patient Visit Preparation Summary</h3>
+            <p id="prep-meta" class="prep-meta">Loading summary…</p>
+          </div>
+          <span id="prep-tier-badge" class="risk-badge risk-pending">—</span>
+        </div>
+
+        <div class="prep-section">
+          <h4>Awareness Profile</h4>
+          <ul id="prep-profile-list"></ul>
+        </div>
+
+        <div class="prep-section">
+          <h4>Awareness Signal &amp; Screening Notes</h4>
+          <p id="prep-risk-headline" class="prep-strong"></p>
+          <p id="prep-risk-summary"></p>
+          <ul id="prep-screening-list"></ul>
+        </div>
+
+        <div class="prep-section">
+          <h4>Suggested Questions for Your Doctor</h4>
+          <ol id="prep-questions-list"></ol>
+        </div>
+
+        <p id="prep-disclaimer" class="prep-disclaimer"></p>
+      </div>
+    </div>
   </div>
 
   <script src="/static/app.js"></script>

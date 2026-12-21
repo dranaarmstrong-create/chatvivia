@@ -112,3 +112,22 @@ class ChatResponse(BaseModel):
     quick_replies: List[QuickReply] = Field(default_factory=list)
     mode: str  # "gemini" | "demo"
     disclaimer: str
+
+
+class VisitPrepRequest(BaseModel):
+    target_language: Optional[str] = None
+
+
+class VisitPrepResponse(BaseModel):
+    session_id: str
+    language: str
+    language_name: str
+    rtl: bool = False
+    generated_at: str
+    profile_summary: List[str]
+    risk_tier: str
+    risk_headline: str
+    risk_summary: str
+    screening_notes: List[str]
+    questions_for_doctor: List[str]
+    disclaimer: str

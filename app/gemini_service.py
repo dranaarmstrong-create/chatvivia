@@ -166,3 +166,71 @@ class GeminiService:
         parts.append(t["disclaimer"])
         safe_text, _ = enforce_non_diagnostic_guardrails("\n\n".join(parts))
         return safe_text
+
+    def generate_doctor_questions(
+        self,
+        profile: IntakeProfile,
+        risk: Optional[RiskAssessment],
+        target_language: str = "en",
+    ) -> List[str]:
+        """Generate 5 tailored, empathetic questions for the user to ask their doctor in target_language."""
+        lang_meta = get_language_meta(target_language)
+
+        if self._client is not None:
+            try:
+                details = []
+                if profile.age:
+                    details.append(f"Age: {profile.age}")
+                if profile.family_history_raw:
+                    details.append(f"Family history: {profile.family_history_raw}")
+                if profile.reproductive_history_raw:
+                    details.append(f"Reproductive/menstrual note: {profile.reproductive_history_raw}")
+                if profile.symptoms_raw:
+                    details.append(f"Symptoms: {profile.symptoms_raw}")
+                if risk:
+                    details.append(f"Awareness tier: {risk.tier.value} ({', '.join(risk.triggered_indicators) or 'routine'})")
+
+                prompt = (
+                    f"Based on this non-diagnostic women's health awareness profile:\n"
+                    f"{chr(10).join('- ' + d for d in details) or '- General preventive awareness'}\n\n"
+                    f"Write exactly 5 short, practical, respectful questions this patient can bring to a doctor or "
+                    f"gynecologist appointment. Respond ONLY in {lang_meta['name']} ({lang_meta['native_name']}). "
+                    f"Output one question per line with no numbering or extra commentary."
+                )
+                interaction = self._client.interactions.create(
+                    model=self.settings.gemini_model,
+                    input=prompt,
+                    system_instruction=SYSTEM_INSTRUCTION,
+                    store=False,
+                )
+                raw = (interaction.output_text or "").strip()
+                lines = [
+                    line.lstrip("-*•0123456789.) ").strip()
+                    for line in raw.splitlines()
+                    if line.strip()
+                ]
+                if len(lines) >= 3:
+                    return lines[:6]
+            except Exception as exc:
+                logger.warning("Gemini doctor-questions generation failed; using curated fallback: %s", exc)
+
+        # Curated fallback questions (always helpful even in Demo Mode)
+        questions = [
+            "Based on my age and personal history, which routine screenings (such as mammogram, Pap test, or HPV test) should I schedule next?",
+            "Could you review my family history and let me know if genetic counseling or earlier screening is appropriate for me?",
+        ]
+        if profile.symptoms or (profile.symptoms_raw and "no " not in profile.symptoms_raw.lower()):
+            questions.append(
+                "I have noticed changes/symptoms I would like evaluated — what examinations or imaging would you recommend to find the cause?"
+            )
+            questions.append(
+                "What warning signs should prompt me to follow up sooner if these symptoms persist or change?"
+            )
+        else:
+            questions.append(
+                "What early warning signs for breast, cervical, ovarian, and uterine health should I watch for between routine visits?"
+            )
+        questions.append(
+            "What preventive lifestyle steps or vaccinations (such as HPV vaccination, if eligible) do you recommend for me?"
+        )
+        return questions

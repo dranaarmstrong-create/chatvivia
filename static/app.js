@@ -16,8 +16,10 @@ const STEP_INDEX = {
 };
 
 const els = {
+  brandTitle: document.getElementById("brand-title"),
   brandSubtitle: document.getElementById("brand-subtitle"),
   languageSelect: document.getElementById("language-select"),
+  clinicModalBtn: document.getElementById("clinic-modal-btn"),
   privacyPill: document.getElementById("privacy-pill"),
   clearBtn: document.getElementById("clear-btn"),
   disclaimerPrefix: document.getElementById("disclaimer-prefix"),
@@ -44,9 +46,38 @@ const els = {
   screeningNotesTitle: document.getElementById("screening-notes-title"),
   riskScreeningWrap: document.getElementById("risk-screening-wrap"),
   riskScreening: document.getElementById("risk-screening"),
+  visitPrepBtn: document.getElementById("visit-prep-btn"),
+  clinicBookCta: document.getElementById("clinic-book-cta"),
   guidesTitle: document.getElementById("guides-title"),
   guidesCaption: document.getElementById("guides-caption"),
   articlesList: document.getElementById("articles-list"),
+  // Clinic White-Label Modal
+  clinicModal: document.getElementById("clinic-modal"),
+  clinicModalClose: document.getElementById("clinic-modal-close"),
+  clinicForm: document.getElementById("clinic-form"),
+  clinicNameInput: document.getElementById("clinic-name-input"),
+  clinicColorInput: document.getElementById("clinic-color-input"),
+  clinicCtaInput: document.getElementById("clinic-cta-input"),
+  clinicBookInput: document.getElementById("clinic-book-input"),
+  clinicResetBtn: document.getElementById("clinic-reset-btn"),
+  clinicEmbedCode: document.getElementById("clinic-embed-code"),
+  copyEmbedBtn: document.getElementById("copy-embed-btn"),
+  // Doctor Visit Prep Modal
+  visitPrepModal: document.getElementById("visit-prep-modal"),
+  visitPrepClose: document.getElementById("visit-prep-close"),
+  prepLanguageSelect: document.getElementById("prep-language-select"),
+  prepRefreshBtn: document.getElementById("prep-refresh-btn"),
+  prepPrintBtn: document.getElementById("prep-print-btn"),
+  prepSheet: document.getElementById("printable-prep-sheet"),
+  prepBrandName: document.getElementById("prep-brand-name"),
+  prepMeta: document.getElementById("prep-meta"),
+  prepTierBadge: document.getElementById("prep-tier-badge"),
+  prepProfileList: document.getElementById("prep-profile-list"),
+  prepRiskHeadline: document.getElementById("prep-risk-headline"),
+  prepRiskSummary: document.getElementById("prep-risk-summary"),
+  prepScreeningList: document.getElementById("prep-screening-list"),
+  prepQuestionsList: document.getElementById("prep-questions-list"),
+  prepDisclaimer: document.getElementById("prep-disclaimer"),
 };
 
 function currentUi() {
@@ -226,11 +257,13 @@ async function loadLanguages() {
     state.uiStrings = data.ui || {};
 
     els.languageSelect.innerHTML = "";
+    els.prepLanguageSelect.innerHTML = "";
     state.languages.forEach((lang) => {
       const opt = document.createElement("option");
       opt.value = lang.code;
       opt.textContent = `${lang.native_name} (${lang.name})`;
       els.languageSelect.appendChild(opt);
+      els.prepLanguageSelect.appendChild(opt.cloneNode(true));
     });
 
     // Auto-select browser language if supported
@@ -335,8 +368,152 @@ els.startGuidedBtn.addEventListener("click", () => startSession(true));
 els.startFreeBtn.addEventListener("click", () => startSession(false));
 els.switchFreeBtn.addEventListener("click", () => startSession(false));
 
+// ---- Clinic White-Label Demo & URL Theming ----
+function applyClinicBranding({ name, color, bookUrl, ctaLabel }) {
+  const brand = (name || "").trim() || "ChatVivia";
+  els.brandTitle.textContent = brand;
+  document.title = `${brand} — Women Oncology Support & Awareness`;
+
+  const accent = /^#[0-9a-fA-F]{6}$/.test(color || "") ? color : "#8e3b63";
+  document.documentElement.style.setProperty("--primary", accent);
+  document.documentElement.style.setProperty("--primary-hover", accent);
+
+  const cleanUrl = (bookUrl || "").trim();
+  if (cleanUrl && /^https?:\/\//i.test(cleanUrl)) {
+    els.clinicBookCta.href = cleanUrl;
+    els.clinicBookCta.textContent = `${(ctaLabel || "Book a Screening / Consult").trim()} ↗`;
+    els.clinicBookCta.classList.remove("hidden");
+  } else {
+    els.clinicBookCta.classList.add("hidden");
+  }
+
+  updateClinicEmbedCode({ name: brand, color: accent, bookUrl: cleanUrl, ctaLabel });
+}
+
+function updateClinicEmbedCode({ name, color, bookUrl, ctaLabel }) {
+  const params = new URLSearchParams();
+  if (name && name !== "ChatVivia") params.set("clinic", name);
+  if (color && color !== "#8e3b63") params.set("color", color);
+  if (bookUrl) params.set("book", bookUrl);
+  if (ctaLabel && ctaLabel !== "Book a Screening / Consult") params.set("cta", ctaLabel);
+
+  const base = window.location.origin;
+  const src = params.toString() ? `${base}/?${params.toString()}` : `${base}/`;
+  els.clinicEmbedCode.value = `<iframe src="${src}" width="100%" height="760" style="border:1px solid #eadce3;border-radius:16px;" title="${name || "ChatVivia"}"></iframe>`;
+}
+
+function initClinicBrandingFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const name = params.get("clinic") || "";
+  const color = params.get("color") || "#8e3b63";
+  const bookUrl = params.get("book") || "";
+  const ctaLabel = params.get("cta") || "Book a Screening / Consult";
+
+  els.clinicNameInput.value = name;
+  els.clinicColorInput.value = /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#8e3b63";
+  els.clinicBookInput.value = bookUrl;
+  els.clinicCtaInput.value = ctaLabel;
+
+  if (name || bookUrl || color !== "#8e3b63") {
+    applyClinicBranding({ name, color, bookUrl, ctaLabel });
+  } else {
+    updateClinicEmbedCode({ name: "ChatVivia", color: "#8e3b63", bookUrl: "", ctaLabel });
+  }
+}
+
+els.clinicModalBtn.addEventListener("click", () => {
+  els.clinicModal.classList.remove("hidden");
+});
+els.clinicModalClose.addEventListener("click", () => {
+  els.clinicModal.classList.add("hidden");
+});
+els.clinicModal.addEventListener("click", (e) => {
+  if (e.target === els.clinicModal) els.clinicModal.classList.add("hidden");
+});
+
+els.clinicForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  applyClinicBranding({
+    name: els.clinicNameInput.value,
+    color: els.clinicColorInput.value,
+    bookUrl: els.clinicBookInput.value,
+    ctaLabel: els.clinicCtaInput.value,
+  });
+});
+
+els.clinicResetBtn.addEventListener("click", () => {
+  els.clinicNameInput.value = "";
+  els.clinicColorInput.value = "#8e3b63";
+  els.clinicBookInput.value = "";
+  els.clinicCtaInput.value = "Book a Screening / Consult";
+  applyClinicBranding({ name: "ChatVivia", color: "#8e3b63", bookUrl: "", ctaLabel: "Book a Screening / Consult" });
+});
+
+els.copyEmbedBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(els.clinicEmbedCode.value);
+    els.copyEmbedBtn.textContent = "Copied ✓";
+    setTimeout(() => (els.copyEmbedBtn.textContent = "Copy Embed Code"), 1800);
+  } catch {
+    els.clinicEmbedCode.select();
+  }
+});
+
+// ---- Doctor Visit Prep (PDF) Modal ----
+async function loadVisitPrep(targetLang) {
+  if (!state.sessionId) return;
+  els.prepMeta.textContent = "Generating personalized summary…";
+  els.prepRefreshBtn.disabled = true;
+
+  try {
+    const res = await fetch(`/api/sessions/${state.sessionId}/visit-prep`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target_language: targetLang || state.language }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    els.prepSheet.dir = data.rtl ? "rtl" : "ltr";
+    els.prepBrandName.textContent = `${els.brandTitle.textContent} — Doctor Visit Preparation Summary`;
+    els.prepMeta.textContent = `Prepared ${data.generated_at} · Language: ${data.language_name} · Private (Not Saved)`;
+    els.prepTierBadge.className = `risk-badge risk-${data.risk_tier}`;
+    els.prepTierBadge.textContent = data.risk_tier.toUpperCase();
+
+    els.prepProfileList.innerHTML = data.profile_summary.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    els.prepRiskHeadline.textContent = data.risk_headline;
+    els.prepRiskSummary.textContent = data.risk_summary;
+    els.prepScreeningList.innerHTML = data.screening_notes.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    els.prepQuestionsList.innerHTML = data.questions_for_doctor.map((q) => `<li>${escapeHtml(q)}</li>`).join("");
+    els.prepDisclaimer.textContent = data.disclaimer;
+  } catch {
+    els.prepMeta.textContent = "Unable to generate summary right now. Please try again.";
+  } finally {
+    els.prepRefreshBtn.disabled = false;
+  }
+}
+
+els.visitPrepBtn.addEventListener("click", () => {
+  els.prepLanguageSelect.value = state.language;
+  els.visitPrepModal.classList.remove("hidden");
+  loadVisitPrep(state.language);
+});
+els.visitPrepClose.addEventListener("click", () => {
+  els.visitPrepModal.classList.add("hidden");
+});
+els.visitPrepModal.addEventListener("click", (e) => {
+  if (e.target === els.visitPrepModal) els.visitPrepModal.classList.add("hidden");
+});
+els.prepRefreshBtn.addEventListener("click", () => {
+  loadVisitPrep(els.prepLanguageSelect.value);
+});
+els.prepPrintBtn.addEventListener("click", () => {
+  window.print();
+});
+
 // Initialize on load
 (async function init() {
+  initClinicBrandingFromUrl();
   await loadLanguages();
   await startSession(true);
 })();
