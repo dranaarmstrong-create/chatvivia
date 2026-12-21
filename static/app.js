@@ -18,7 +18,6 @@ const STEP_INDEX = {
 const els = {
   brandSubtitle: document.getElementById("brand-subtitle"),
   languageSelect: document.getElementById("language-select"),
-  modeBadge: document.getElementById("mode-badge"),
   privacyPill: document.getElementById("privacy-pill"),
   clearBtn: document.getElementById("clear-btn"),
   disclaimerPrefix: document.getElementById("disclaimer-prefix"),
@@ -212,15 +211,6 @@ function renderArticles(articles) {
   });
 }
 
-function setModeBadge(mode) {
-  if (mode === "gemini") {
-    els.modeBadge.textContent = "✨ Gemini AI Active";
-  } else {
-    els.modeBadge.textContent = "🧪 Local Demo Mode";
-    els.modeBadge.title = "Add GEMINI_API_KEY in Render Environment to enable live Gemini responses";
-  }
-}
-
 function setBusy(isBusy) {
   state.busy = isBusy;
   els.sendBtn.disabled = isBusy;
@@ -274,7 +264,6 @@ async function startSession(guidedMode = true) {
     });
     const data = await res.json();
     state.sessionId = data.session_id;
-    setModeBadge(data.mode);
     appendMessage("assistant", data.reply);
     renderQuickReplies(data.quick_replies);
     updateProgress(data.intake_step, data.guided_mode);
@@ -313,7 +302,6 @@ async function sendMessage(text) {
     }
     const data = await res.json();
     typingEl.remove();
-    setModeBadge(data.mode);
     appendMessage("assistant", data.reply);
     renderQuickReplies(data.quick_replies);
     updateProgress(data.intake_step, data.guided_mode);
