@@ -326,6 +326,54 @@ body {
   background: var(--primary-hover);
 }
 
+.btn-icon {
+  background: var(--surface-soft);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  font-size: 1rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.btn-icon:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+
+.btn-icon.listening {
+  background: var(--alert-rose-soft);
+  border-color: var(--alert-rose);
+  color: var(--alert-rose);
+  animation: pulse-mic 1.2s infinite;
+}
+
+@keyframes pulse-mic {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(166, 38, 57, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(166, 38, 57, 0); }
+}
+
+.msg-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.msg-speak-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.msg-speak-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
 .btn-ghost {
   background: transparent;
   color: var(--primary);

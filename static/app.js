@@ -1,3 +1,22 @@
+const SPEECH_LOCALES = {
+  en: "en-US",
+  es: "es-ES",
+  fr: "fr-FR",
+  pt: "pt-BR",
+  it: "it-IT",
+  de: "de-DE",
+  sr: "sr-RS",
+  ar: "ar-SA",
+  ja: "ja-JP",
+  hi: "hi-IN",
+  el: "el-GR",
+  tr: "tr-TR",
+  ur: "ur-PK",
+  id: "id-ID",
+  ru: "ru-RU",
+  sw: "sw-KE",
+};
+
 const state = {
   sessionId: null,
   guidedMode: true,
@@ -5,6 +24,8 @@ const state = {
   languages: [],
   uiStrings: {},
   busy: false,
+  listening: false,
+  activeSpeakBtn: null,
 };
 
 const STEP_INDEX = {
@@ -31,6 +52,7 @@ const els = {
   chatMessages: document.getElementById("chat-messages"),
   quickReplies: document.getElementById("quick-replies"),
   chatForm: document.getElementById("chat-form"),
+  micBtn: document.getElementById("mic-btn"),
   chatInput: document.getElementById("chat-input"),
   sendBtn: document.getElementById("send-btn"),
   startSessionTitle: document.getElementById("start-session-title"),
@@ -47,6 +69,7 @@ const els = {
   riskScreeningWrap: document.getElementById("risk-screening-wrap"),
   riskScreening: document.getElementById("risk-screening"),
   visitPrepBtn: document.getElementById("visit-prep-btn"),
+  calendarExportBtn: document.getElementById("calendar-export-btn"),
   clinicBookCta: document.getElementById("clinic-book-cta"),
   guidesTitle: document.getElementById("guides-title"),
   guidesCaption: document.getElementById("guides-caption"),
@@ -153,10 +176,51 @@ function formatMessageHtml(text) {
   return html;
 }
 
+function stopSpeaking() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  if (state.activeSpeakBtn) {
+    state.activeSpeakBtn.textContent = "🔊 Listen";
+    state.activeSpeakBtn = null;
+  }
+}
+
+function speakText(rawText, btn) {
+  if (!("speechSynthesis" in window)) return;
+  if (state.activeSpeakBtn === btn) {
+    stopSpeaking();
+    return;
+  }
+  stopSpeaking();
+  const plain = rawText.replace(/\*\*/g, "").replace(/\*/g, "").replace(/#+\s?/g, "");
+  const utter = new SpeechSynthesisUtterance(plain);
+  utter.lang = SPEECH_LOCALES[state.language] || "en-US";
+  utter.rate = 0.98;
+  utter.onend = () => stopSpeaking();
+  utter.onerror = () => stopSpeaking();
+  state.activeSpeakBtn = btn;
+  btn.textContent = "⏹ Stop";
+  window.speechSynthesis.speak(utter);
+}
+
 function appendMessage(role, content, isTyping = false) {
   const div = document.createElement("div");
   div.className = `message ${role}${isTyping ? " typing-indicator" : ""}`;
   div.innerHTML = isTyping ? escapeHtml(content) : formatMessageHtml(content);
+
+  if (role === "assistant" && !isTyping && "speechSynthesis" in window) {
+    const footer = document.createElement("div");
+    footer.className = "msg-footer";
+    const speakBtn = document.createElement("button");
+    speakBtn.type = "button";
+    speakBtn.className = "msg-speak-btn";
+    speakBtn.textContent = "🔊 Listen";
+    speakBtn.addEventListener("click", () => speakText(content, speakBtn));
+    footer.appendChild(speakBtn);
+    div.appendChild(footer);
+  }
+
   els.chatMessages.appendChild(div);
   els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
   return div;
@@ -278,6 +342,7 @@ async function loadLanguages() {
 }
 
 async function startSession(guidedMode = true) {
+  stopSpeaking();
   if (state.sessionId) {
     await fetch(`/api/sessions/${state.sessionId}`, { method: "DELETE" }).catch(() => {});
   }
@@ -510,6 +575,64 @@ els.prepRefreshBtn.addEventListener("click", () => {
 els.prepPrintBtn.addEventListener("click", () => {
   window.print();
 });
+
+// ---- Screening Calendar (.ics) Export ----
+els.calendarExportBtn.addEventListener("click", () => {
+  if (!state.sessionId) return;
+  window.location.href = `/api/sessions/${state.sessionId}/screening-calendar.ics`;
+});
+
+// ---- Voice Input (Web Speech API) ----
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+
+if (!SpeechRec) {
+  els.micBtn.classList.add("hidden");
+} else {
+  els.micBtn.addEventListener("click", () => {
+    if (state.listening && recognition) {
+      recognition.stop();
+      return;
+    }
+    stopSpeaking();
+    recognition = new SpeechRec();
+    recognition.lang = SPEECH_LOCALES[state.language] || "en-US";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+      state.listening = true;
+      els.micBtn.classList.add("listening");
+      els.micBtn.textContent = "⏹";
+      els.micBtn.title = "Listening… click to stop";
+    };
+
+    recognition.onresult = (event) => {
+      let transcript = "";
+      for (let i = 0; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      els.chatInput.value = transcript.trim();
+    };
+
+    recognition.onerror = () => {
+      state.listening = false;
+      els.micBtn.classList.remove("listening");
+      els.micBtn.textContent = "🎙️";
+      els.micBtn.title = "Speak your message";
+    };
+
+    recognition.onend = () => {
+      state.listening = false;
+      els.micBtn.classList.remove("listening");
+      els.micBtn.textContent = "🎙️";
+      els.micBtn.title = "Speak your message";
+      els.chatInput.focus();
+    };
+
+    recognition.start();
+  });
+}
 
 // Initialize on load
 (async function init() {

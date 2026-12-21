@@ -164,3 +164,21 @@ def test_doctor_visit_prep_endpoint_and_translation():
     assert missing.status_code == 404
 
 
+def test_screening_calendar_ics_export():
+    client = TestClient(create_app())
+    sid = client.post("/api/sessions", json={"guided_mode": True, "language": "en"}).json()["session_id"]
+    client.post("/api/chat", json={"session_id": sid, "message": "I am 44"})
+
+    res = client.get(f"/api/sessions/{sid}/screening-calendar.ics")
+    assert res.status_code == 200
+    assert "text/calendar" in res.headers["content-type"]
+    assert "BEGIN:VCALENDAR" in res.text
+    assert "BEGIN:VEVENT" in res.text
+    assert "Mammogram" in res.text
+    assert "END:VCALENDAR" in res.text
+
+    missing = client.get("/api/sessions/nonexistent/screening-calendar.ics")
+    assert missing.status_code == 404
+
+
+

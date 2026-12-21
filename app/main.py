@@ -5,9 +5,10 @@ from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from app.calendar_export import build_screening_ics
 from app.config import get_settings
 from app.conversation import ConversationManager
 from app.gemini_service import GeminiService
@@ -100,6 +101,20 @@ def create_app() -> FastAPI:
             return manager.build_visit_prep(session_id, target_language=payload.target_language)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/api/sessions/{session_id}/screening-calendar.ics")
+    def download_screening_calendar(session_id: str):
+        state = manager.get_session(session_id)
+        if state is None:
+            raise HTTPException(status_code=404, detail="Session not found.")
+        ics_content = build_screening_ics(state.profile, state.risk_assessment)
+        return Response(
+            content=ics_content,
+            media_type="text/calendar; charset=utf-8",
+            headers={
+                "Content-Disposition": 'attachment; filename="chatvivia-screening-reminders.ics"'
+            },
+        )
 
     @app.get("/api/knowledge/articles", response_model=List[AwarenessArticle])
     def list_articles(
