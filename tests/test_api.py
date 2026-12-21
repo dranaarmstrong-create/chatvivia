@@ -90,13 +90,28 @@ def test_languages_endpoint_and_rtl():
     assert res.status_code == 200
     body = res.json()
     codes = {lang["code"] for lang in body["languages"]}
-    assert {"en", "es", "fr", "pt", "it", "de", "sr", "ar", "ja", "hi"}.issubset(codes)
+    assert {"en", "es", "fr", "pt", "it", "de", "sr", "ar", "ja", "hi", "el", "tr", "ur", "id", "ru"}.issubset(codes)
 
-    # Arabic session should return rtl=True and Arabic text
+    # Arabic & Urdu sessions should return rtl=True
     ar = client.post("/api/sessions", json={"guided_mode": True, "language": "ar"}).json()
     assert ar["language"] == "ar"
     assert ar["rtl"] is True
     assert "ChatVivia" in ar["reply"]
+
+    ur = client.post("/api/sessions", json={"guided_mode": True, "language": "ur"}).json()
+    assert ur["language"] == "ur"
+    assert ur["rtl"] is True
+
+    # Greek session should return localized Greek greeting and detect Greek breast lump
+    el = client.post("/api/sessions", json={"guided_mode": False, "language": "el"}).json()
+    assert el["language"] == "el"
+    assert el["rtl"] is False
+    assert "Καλώς ήρθατε" in el["reply"] or "καλώς ήρθατε" in el["reply"]
+    el_chat = client.post(
+        "/api/chat",
+        json={"session_id": el["session_id"], "message": "Παρατήρησα ένα νέο ογκίδιο στον μαστό", "language": "el"},
+    ).json()
+    assert el_chat["risk_assessment"]["tier"] == "high"
 
 
 def test_multilingual_spanish_guided_flow_detects_high_risk():

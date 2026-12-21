@@ -25,6 +25,11 @@ SUPPORTED_LANGUAGES: List[LanguageMeta] = [
     {"code": "ar", "name": "Arabic", "native_name": "العربية", "rtl": True},
     {"code": "ja", "name": "Japanese", "native_name": "日本語", "rtl": False},
     {"code": "hi", "name": "Hindi", "native_name": "हिन्दी", "rtl": False},
+    {"code": "el", "name": "Greek", "native_name": "Ελληνικά", "rtl": False},
+    {"code": "tr", "name": "Turkish", "native_name": "Türkçe", "rtl": False},
+    {"code": "ur", "name": "Urdu", "native_name": "اردو", "rtl": True},
+    {"code": "id", "name": "Indonesian", "native_name": "Bahasa Indonesia", "rtl": False},
+    {"code": "ru", "name": "Russian", "native_name": "Русский", "rtl": False},
 ]
 
 SUPPORTED_CODES = {lang["code"] for lang in SUPPORTED_LANGUAGES}
@@ -1105,6 +1110,504 @@ TRANSLATIONS: Dict[str, Dict] = {
             "guides_title": "विश्वसनीय जन-स्वास्थ्य गाइड",
             "guides_caption": "WHO, NHS, CDC और ACS के विश्वसनीय स्रोत",
             "thinking": "सोच रहा है…",
+        },
+    },
+    "el": {
+        "disclaimer": (
+            "Μόνο για εκπαιδευτική ενημέρωση και ευαισθητοποίηση — το ChatVivia δεν παρέχει ιατρικές διαγνώσεις "
+            "ούτε αντικαθιστά τον γιατρό. Συμβουλευτείτε πάντα έναν ειδικό υγείας."
+        ),
+        "emergency": (
+            "**Παρακαλούμε αναζητήστε άμεσα επείγουσα ιατρική βοήθεια.**\n\n"
+            "Τα συμπτώματα που περιγράφετε (όπως πολύ έντονη αιμορραγία, ξαφνικός οξύς πόνος, πόνος στο στήθος, "
+            "δύσπνοια ή λιποθυμία) απαιτούν άμεση ιατρική αξιολόγηση. Καλέστε το **166** ή το **112** ή μεταβείτε στο πλησιέστερο τμήμα επειγόντων."
+        ),
+        "greeting_guided": (
+            "Γεια σας και καλώς ήρθατε στο **ChatVivia**, τον βοηθό σας για έγκαιρη ενημέρωση και υποστήριξη στη γυναικεία ογκολογία.\n\n"
+            "Μπορώ να σας καθοδηγήσω σε έναν σύντομο, ιδιωτικό **έλεγχο ευαισθητοποίησης 5 ερωτήσεων** (ηλικία, οικογενειακό ιστορικό, "
+            "αναπαραγωγικό ιστορικό, τρόπος ζωής και συμπτώματα) και να μοιραστώ οδηγίες προληπτικού ελέγχου και αξιόπιστες πηγές.\n\n"
+            "*Η συνομιλία μένει μόνο στην προσωρινή μνήμη και δεν αποθηκεύεται ποτέ. Μόνο εκπαίδευση υγείας, όχι ιατρική διάγνωση.*"
+        ),
+        "greeting_free": (
+            "Γεια σας και καλώς ήρθατε στο **ChatVivia**. Ρωτήστε με ό,τι θέλετε για τον **καρκίνο του μαστού, "
+            "του τραχήλου της μήτρας, των ωοθηκών ή του ενδομητρίου**, τα πρώιμα σημάδια και τον προληπτικό έλεγχο."
+        ),
+        "steps": {
+            "age": (
+                "Αρχικά, ποια είναι η **ηλικία** σας (ή η ηλικιακή σας ομάδα); Αυτό βοηθά στην προσαρμογή των οδηγιών προληπτικού ελέγχου.",
+                [("Κάτω από 25", "Είμαι 22 ετών"), ("25–39", "Είμαι 32 ετών"), ("40–49", "Είμαι 44 ετών"), ("50–64", "Είμαι 56 ετών"), ("65+", "Είμαι 68 ετών")],
+            ),
+            "family_history": (
+                "Ευχαριστώ. Υπάρχει **οικογενειακό ιστορικό** καρκίνου μαστού, ωοθηκών, μήτρας ή τραχήλου (ή BRCA / σύνδρομο Lynch);",
+                [
+                    ("Χωρίς γνωστό οικογενειακό ιστορικό", "Δεν έχω γνωστό οικογενειακό ιστορικό καρκίνου"),
+                    ("Καρκίνος μαστού στην οικογένεια", "Η μητέρα ή η αδελφή μου είχε καρκίνο μαστού"),
+                    ("Καρκίνος ωοθηκών / μήτρας", "Οικογενειακό ιστορικό καρκίνου ωοθηκών ή μήτρας"),
+                    ("BRCA / σύνδρομο Lynch", "Γνωστό BRCA ή σύνδρομο Lynch στην οικογένεια"),
+                    ("Δεν είμαι σίγουρη", "Δεν είμαι σίγουρη για το οικογενειακό μου ιστορικό"),
+                ],
+            ),
+            "reproductive_history": (
+                "Σχετικά με το **εμμηνορρυσιακό και αναπαραγωγικό ιστορικό** σας, βρίσκεστε πριν ή μετά την εμμηνόπαυση και κάνετε τακτικά τεστ Παπ / HPV;",
+                [
+                    ("Πριν την εμμηνόπαυση, τακτικός έλεγχος", "Πριν την εμμηνόπαυση και κάνω τακτικά τεστ Παπ"),
+                    ("Πριν την εμμηνόπαυση, καθυστερημένος έλεγχος", "Πριν την εμμηνόπαυση και έχω καθυστερήσει τον έλεγχο"),
+                    ("Μετά την εμμηνόπαυση", "Βρίσκομαι μετά την εμμηνόπαυση"),
+                    ("Παράλειψη", "Προτιμώ να παραλείψω αυτή την ερώτηση"),
+                ],
+            ),
+            "lifestyle": (
+                "Υπάρχουν **παράγοντες τρόπου ζωής** που θα θέλατε να λάβουμε υπόψη (κάπνισμα, αλκοόλ, φυσική δραστηριότητα);",
+                [
+                    ("Μη καπνίστρια, ενεργή", "Μη καπνίστρια, τακτική άσκηση"),
+                    ("Καπνίζω", "Καπνίζω αυτή τη στιγμή"),
+                    ("Τακτική κατανάλωση αλκοόλ", "Καταναλώνω τακτικά αλκοόλ"),
+                    ("Χαμηλή φυσική δραστηριότητα", "Κυρίως καθιστικός τρόπος ζωής"),
+                    ("Παράλειψη", "Κανένας συγκεκριμένος παράγοντας"),
+                ],
+            ),
+            "symptoms": (
+                "Τέλος, έχετε αυτή τη στιγμή κάποιο **νέο ή επίμονο σύμπτωμα** (π.χ. ογκίδιο στον μαστό, ασυνήθιστη κολπική αιμορραγία, επίμονο φούσκωμα, πυελικό πόνο ή κανένα);",
+                [
+                    ("Κανένα σύμπτωμα τώρα", "Δεν έχω συμπτώματα, ενημερώνομαι για πρόληψη"),
+                    ("Ογκίδιο στον μαστό / αλλαγή θηλής", "Παρατήρησα ένα νέο ογκίδιο στον μαστό"),
+                    ("Ασυνήθιστη κολπική αιμορραγία", "Έχω ασυνήθιστη κολπική αιμορραγία"),
+                    ("Επίμονο φούσκωμα / πυελικός πόνος", "Έχω επίμονο φούσκωμα και πυελικό πόνο"),
+                    ("Ασυνήθιστες κολπικές εκκρίσεις", "Έχω ασυνήθιστες κολπικές εκκρίσεις"),
+                ],
+            ),
+        },
+        "post_replies": [
+            ("Ερωτήσεις για τον γιατρό μου", "Τι ερωτήσεις να κάνω στον γιατρό μου στο ραντεβού;"),
+            ("Πρώιμα σημάδια καρκίνου μαστού", "Ποια είναι τα πρώιμα σημάδια και η μαστογραφία για τον καρκίνο μαστού;"),
+            ("Τεστ Παπ & HPV", "Εξήγησε τον προληπτικό έλεγχο τραχήλου μήτρας και το εμβόλιο HPV"),
+            ("Σημάδια ωοθηκών & μήτρας", "Ποια είναι τα προειδοποιητικά σημάδια καρκίνου ωοθηκών και μήτρας;"),
+        ],
+        "risk": {
+            "low": ("Τακτική Προληπτική Ενημέρωση", "Δεν εντοπίστηκαν επείγοντα προειδοποιητικά σημάδια. Ο τακτικός προληπτικός έλεγχος είναι εξαιρετικό βήμα."),
+            "moderate": ("Συνιστάται Ιατρική Συζήτηση", "Μοιραστήκατε ορισμένους παράγοντες ή συμπτώματα που αξίζει να συζητήσετε με τον γιατρό ή γυναικολόγο σας."),
+            "high": ("Συνιστάται Έγκαιρος Ιατρικός Έλεγχος", "Ορισμένα συμπτώματα που αναφέρατε αξίζουν άμεση αξιολόγηση από ιατρό. Πολλές αιτίες είναι καλοήθεις και ο έγκαιρος έλεγχος προσφέρει ηρεμία."),
+        },
+        "ui": {
+            "subtitle": "Έγκαιρη Ενημέρωση, Καθοδήγηση Συμπτωμάτων & Προληπτική Εκπαίδευση",
+            "privacy_pill": "🔒 Ιδιωτικό · Δεν αποθηκεύεται",
+            "erase_btn": "Διαγραφή & Επανεκκίνηση",
+            "disclaimer_prefix": "Μόνο για εκπαιδευτική ενημέρωση:",
+            "disclaimer_body": "Το ChatVivia δεν κάνει διαγνώσεις και δεν αντικαθιστά τον γιατρό. Σε επείγοντα συμπτώματα αναζητήστε άμεσα ιατρική βοήθεια.",
+            "step_prefix": "Έλεγχος Ενημέρωσης · Βήμα",
+            "of": "από",
+            "skip_free": "Μετάβαση σε ελεύθερες ερωτήσεις",
+            "placeholder": "Γράψτε την απάντησή σας ή κάντε μια ερώτηση…",
+            "send": "Αποστολή",
+            "start_session": "Έναρξη Συνεδρίας",
+            "guided_btn": "Έλεγχος 5 Βημάτων",
+            "free_btn": "Ελεύθερη Ερώτηση",
+            "signal_title": "Ένδειξη Ενημέρωσης",
+            "signal_pending": "Σε αναμονή",
+            "signal_headline_default": "Ολοκληρώστε τον έλεγχο ή αναφέρετε συμπτώματα",
+            "signal_summary_default": "Εδώ θα εμφανιστούν εξατομικευμένες μη διαγνωστικές οδηγίες πρόληψης.",
+            "noted_factors": "Καταγεγραμμένοι Παράγοντες",
+            "screening_notes": "Οδηγίες Προληπτικού Ελέγχου",
+            "guides_title": "Αξιόπιστοι Οδηγοί Δημόσιας Υγείας",
+            "guides_caption": "Πηγές από ΠΟΥ (WHO), NHS, CDC και ACS",
+            "thinking": "Σκέφτεται…",
+        },
+    },
+    "tr": {
+        "disclaimer": (
+            "Yalnızca eğitim ve farkındalık amaçlıdır — ChatVivia tıbbi tanı koymaz ve doktorun yerini almaz. "
+            "Herhangi bir belirti için mutlaka bir sağlık uzmanına başvurun."
+        ),
+        "emergency": (
+            "**Lütfen derhal acil tıbbi yardım alın.**\n\n"
+            "Tarif ettiğiniz belirtiler acil değerlendirme gerektirir. Hemen **112**'yi arayın veya en yakın acil servise başvurun."
+        ),
+        "greeting_guided": (
+            "**ChatVivia**'ya hoş geldiniz — kadın onkolojisi erken farkındalık ve destek asistanınız.\n\n"
+            "Yaş, aile öyküsü, üreme öyküsü, yaşam tarzı ve belirtiler hakkında kısa ve gizli **5 soruluk bir farkındalık kontrolü** ile "
+            "size koruyucu tarama rehberliği ve güvenilir kaynaklar sunabilirim.\n\n"
+            "*Oturumunuz yalnızca geçici bellekte tutulur ve asla kaydedilmez. Tıbbi tanı değil, yalnızca sağlık eğitimidir.*"
+        ),
+        "greeting_free": (
+            "**ChatVivia**'ya hoş geldiniz. **Meme, rahim ağzı, yumurtalık veya rahim kanseri** erken belirtileri ve taramaları hakkında dilediğinizi sorabilirsiniz."
+        ),
+        "steps": {
+            "age": (
+                "Öncelikle **yaşınız** (veya yaş aralığınız) nedir?",
+                [("25 altı", "22 yaşındayım"), ("25–39", "32 yaşındayım"), ("40–49", "44 yaşındayım"), ("50–64", "56 yaşındayım"), ("65+", "68 yaşındayım")],
+            ),
+            "family_history": (
+                "Ailenizde meme, yumurtalık, rahim veya rahim ağzı kanseri (veya BRCA / Lynch sendromu) **aile öyküsü** var mı?",
+                [
+                    ("Bilinen aile öyküsü yok", "Ailemde bilinen kanser öyküsü yok"),
+                    ("Ailede meme kanseri", "Annemde veya kız kardeşimde meme kanseri vardı"),
+                    ("Yumurtalık / rahim kanseri", "Ailemde yumurtalık veya rahim kanseri öyküsü var"),
+                    ("BRCA / Lynch sendromu", "Ailemde BRCA veya Lynch sendromu var"),
+                    ("Emin değilim", "Aile öykümden emin değilim"),
+                ],
+            ),
+            "reproductive_history": (
+                "Menopoz öncesi mi yoksa **menopoz sonrası** dönemde misiniz ve düzenli Pap smear / HPV taraması yaptırıyor musunuz?",
+                [
+                    ("Menopoz öncesi, taramalar düzenli", "Menopoz öncesi ve taramalarım düzenli"),
+                    ("Menopoz öncesi, tarama gecikmiş", "Menopoz öncesi ve taramam gecikti"),
+                    ("Menopoz sonrası", "Menopoz sonrası dönemdeyım"),
+                    ("Atla", "Bu soruyu atlamak istiyorum"),
+                ],
+            ),
+            "lifestyle": (
+                "Göz önünde bulundurmamızı istediğiniz **yaşam tarzı faktörleri** var mı (sigara, alkol, fiziksel aktivite)?",
+                [
+                    ("Sigara kullanmıyorum, aktifim", "Sigara kullanmıyorum, düzenli egzersiz yapıyorum"),
+                    ("Sigara kullanıyorum", "Şu anda sigara kullanıyorum"),
+                    ("Düzenli alkol kullanımı", "Düzenli alkol kullanıyorum"),
+                    ("Düşük fiziksel aktivite", "Çoğunlukla hareketsiz yaşam"),
+                    ("Atla", "Belirtmek istediğim faktör yok"),
+                ],
+            ),
+            "symptoms": (
+                "Son olarak, şu anda **yeni veya geçmeyen bir belirtiniz** var mı (memede kitle, olağandışı vajinal kanama, geçmeyen şişkinlik, pelvik ağrı veya yok)?",
+                [
+                    ("Şu an belirti yok", "Şu an belirtim yok, bilgi almak istiyorum"),
+                    ("Memede kitle / meme ucu değişikliği", "Mememde yeni bir kitle fark ettim"),
+                    ("Olağandışı vajinal kanama", "Olağandışı vajinal kanamam var"),
+                    ("Geçmeyen şişkinlik / pelvik ağrı", "Geçmeyen şişkinlik ve pelvik ağrım var"),
+                    ("Olağandışı akıntı", "Olağandışı vajinal akıntım var"),
+                ],
+            ),
+        },
+        "post_replies": [
+            ("Doktoruma soracağım sorular", "Doktor randevumda hangi soruları sormalıyım?"),
+            ("Meme kanseri erken belirtileri", "Meme kanserinin erken belirtileri ve mamografi hakkında bilgi ver"),
+            ("Rahim ağzı taraması ve HPV", "Pap smear, HPV testi ve aşısı hakkında bilgi ver"),
+            ("Yumurtalık ve rahim belirtileri", "Yumurtalık ve rahim kanserinin uyarı işaretleri nelerdir?"),
+        ],
+        "risk": {
+            "low": ("Rutin Koruyucu Farkındalık", "Paylaştıklarınıza göre acil bir uyarı işareti görülmedi. Düzenli taramalara devam etmek harika bir adımdır."),
+            "moderate": ("Doktor Görüşmesi Önerilir", "Paylaştığınız bazı belirti veya faktörleri bir doktor ya da jinekologla görüşmeniz faydalı olacaktır."),
+            "high": ("Kısa Sürede Tıbbi Değerlendirme Önerilir", "Paylaştığınız bazı belirtiler bir sağlık uzmanı tarafından değerlendirilmelidir. Birçok neden iyi huyludur; erken kontrol huzur verir."),
+        },
+        "ui": {
+            "subtitle": "Kadın Onkolojisinde Erken Farkındalık, Belirti Rehberliği & Koruyucu Eğitim",
+            "privacy_pill": "🔒 Gizli · Kaydedilmez",
+            "erase_btn": "Sil ve Yeniden Başla",
+            "disclaimer_prefix": "Yalnızca eğitim amaçlı:",
+            "disclaimer_body": "ChatVivia tanı koymaz ve doktorun yerini almaz. Acil durumlarda derhal tıbbi yardım alın.",
+            "step_prefix": "Farkındalık Kontrolü · Adım",
+            "of": "/",
+            "skip_free": "Serbest sorulara geç",
+            "placeholder": "Yanıtınızı yazın veya bir soru sorun…",
+            "send": "Gönder",
+            "start_session": "Oturum Başlat",
+            "guided_btn": "5 Adımlı Kontrol",
+            "free_btn": "Serbestçe Sor",
+            "signal_title": "Farkındalık Sinyali",
+            "signal_pending": "Bekliyor",
+            "signal_headline_default": "Kontrolü tamamlayın veya belirti paylaşın",
+            "signal_summary_default": "Tanı içermeyen kişisel tarama hatırlatmaları burada görünür.",
+            "noted_factors": "Kaydedilen Faktörler",
+            "screening_notes": "Koruyucu Tarama Notları",
+            "guides_title": "Güvenilir Halk Sağlığı Rehberleri",
+            "guides_caption": "DSÖ (WHO), NHS, CDC ve ACS kaynakları",
+            "thinking": "Düşünüyor…",
+        },
+    },
+    "ur": {
+        "disclaimer": (
+            "صرف تعلیمی آگاہی کے لیے — ChatVivia طبی تشخیص نہیں کرتا اور نہ ہی ڈاکٹر کا متبادل ہے۔ "
+            "کسی بھی علامت کے لیے مستند ڈاکٹر سے مشورہ کریں۔"
+        ),
+        "emergency": (
+            "**براہ کرم فوری ہنگامی طبی امداد حاصل کریں۔**\n\n"
+            "آپ جو علامات بتا رہی ہیں ان کے لیے فوری طبی معائنہ ضروری ہے۔ فوراً اپنے مقامی ایمرجنسی نمبر (**1122** / **911**) پر کال کریں یا قریبی ہسپتال جائیں۔"
+        ),
+        "greeting_guided": (
+            "**ChatVivia** میں خوش آمدید — خواتین کے کینسر سے متعلق ابتدائی آگاہی اور رہنمائی کی اسسٹنٹ۔\n\n"
+            "میں آپ کو عمر، خاندانی تاریخ، ماہواری/اسکریننگ، طرزِ زندگی اور علامات کے بارے میں **5 آسان نجی سوالات** کے ذریعے "
+            "بچاؤ کی رہنمائی اور مستند وسائل فراہم کر سکتی ہوں۔\n\n"
+            "*آپ کی گفتگو صرف عارضی میموری میں رہتی ہے اور کبھی محفوظ نہیں کی جاتی۔ یہ صرف آگاہی ہے، طبی تشخیص نہیں۔*"
+        ),
+        "greeting_free": (
+            "**ChatVivia** میں خوش آمدید۔ چھاتی، سروائیکل، اوویرین یا رحم کے کینسر کی ابتدائی علامات اور اسکریننگ کے بارے میں کچھ بھی پوچھیں۔"
+        ),
+        "steps": {
+            "age": (
+                "سب سے پہلے، آپ کی **عمر** (یا عمر کا گروپ) کیا ہے؟",
+                [("25 سے کم", "میری عمر 22 سال ہے"), ("25–39", "میری عمر 32 سال ہے"), ("40–49", "میری عمر 44 سال ہے"), ("50–64", "میری عمر 56 سال ہے"), ("65+", "میری عمر 68 سال ہے")],
+            ),
+            "family_history": (
+                "کیا آپ کے خاندان میں چھاتی، اوویرین، رحم یا سروائیکل کینسر (یا BRCA / لنچ سنڈروم) کی **خاندانی تاریخ** ہے؟",
+                [
+                    ("کوئی خاندانی تاریخ نہیں", "خاندان میں کینسر کی کوئی معلوم تاریخ نہیں"),
+                    ("خاندان میں بریسٹ کینسر", "میری والدہ یا بہن کو بریسٹ کینسر ہوا تھا"),
+                    ("اوویرین / رحم کا کینسر", "خاندان میں اوویرین یا رحم کے کینسر کی تاریخ ہے"),
+                    ("BRCA / لنچ سنڈروم", "خاندان میں BRCA یا لنچ سنڈروم ہے"),
+                    ("یقین نہیں", "مجھے خاندانی تاریخ کا پختہ علم نہیں"),
+                ],
+            ),
+            "reproductive_history": (
+                "کیا آپ **مینوپاز** سے پہلے ہیں یا بعد میں، اور کیا آپ باقاعدہ پیپ اسمیئر / HPV ٹیسٹ کرواتی ہیں؟",
+                [
+                    ("مینوپاز سے پہلے، اسکریننگ باقاعدہ", "مینوپاز سے پہلے اور اسکریننگ باقاعدہ ہے"),
+                    ("مینوپاز سے پہلے، اسکریننگ باقی", "مینوپاز سے پہلے اور اسکریننگ باقی ہے"),
+                    ("مینوپاز کے بعد", "میں مینوپاز کے بعد ہوں"),
+                    ("چھوڑ دیں", "یہ سوال چھوڑنا چاہتی ہوں"),
+                ],
+            ),
+            "lifestyle": (
+                "کیا طرزِ زندگی کا کوئی پہلو ہے جسے مدنظر رکھنا چاہیے (تمباکو نوشی، ورزش وغیرہ)؟",
+                [
+                    ("تمباکو نوشی نہیں، متحرک", "تمباکو نوشی نہیں کرتی، باقاعدہ ورزش کرتی ہوں"),
+                    ("تمباکو نوشی کرتی ہوں", "میں تمباکو نوشی کرتی ہوں"),
+                    ("کم جسمانی سرگرمی", "جسمانی سرگرمی کم ہے"),
+                    ("چھوڑ دیں", "کوئی خاص بات نہیں"),
+                ],
+            ),
+            "symptoms": (
+                "آخر میں، کیا آپ کو اس وقت کوئی **نئی یا مسلسل علامت** ہے (مثلاً چھاتی میں گلٹی، غیر معمولی خون آنا، مسلسل پیٹ پھولنا، پیڑو میں درد یا کوئی نہیں)؟",
+                [
+                    ("کوئی علامت نہیں", "ابھی کوئی علامت نہیں، صرف آگاہی چاہیے"),
+                    ("چھاتی میں گلٹی یا تبدیلی", "مجھے چھاتی میں ایک نئی گلٹی محسوس ہوئی ہے"),
+                    ("غیر معمولی خون آنا", "مجھے غیر معمولی اندامِ نہانی سے خون آ رہا ہے"),
+                    ("مسلسل پیٹ پھولنا / پیڑو میں درد", "مسلسل پیٹ پھولنا اور پیڑو میں درد ہے"),
+                    ("غیر معمولی رطوبت", "غیر معمولی رطوبت آ رہی ہے"),
+                ],
+            ),
+        },
+        "post_replies": [
+            ("ڈاکٹر سے پوچھنے کے سوالات", "ڈاکٹر سے ملاقات میں مجھے کون سے سوالات پوچھنے چاہئیں؟"),
+            ("بریسٹ کینسر کی ابتدائی علامات", "بریسٹ کینسر کی ابتدائی علامات اور میموگرام کے بارے میں بتائیں"),
+            ("سروائیکل اسکریننگ اور HPV", "سروائیکل اسکریننگ اور HPV ویکسین کے بارے میں بتائیں"),
+            ("اوویرین اور رحم کی علامات", "اوویرین اور رحم کے کینسر کی علامات کیا ہیں؟"),
+        ],
+        "risk": {
+            "low": ("معمول کی حفاظتی آگاہی", "آپ کی معلومات کی بنیاد پر کوئی فوری خطرے کی علامت نہیں ملی۔ باقاعدہ اسکریننگ جاری رکھنا بہترین ہے۔"),
+            "moderate": ("ڈاکٹر سے مشورہ تجویز کیا جاتا ہے", "آپ نے جو علامات یا عوامل بتائے ہیں ان پر ڈاکٹر یا گائناکالوجسٹ سے بات کرنا مفید ہے۔"),
+            "high": ("فوری طبی معائنہ تجویز کیا جاتا ہے", "کچھ علامات کا جلد ڈاکٹر سے معائنہ کروانا بہتر ہے۔ بہت سی وجوہات معمولی ہوتی ہیں، لیکن بروقت چیک اپ اطمینان دیتا ہے۔"),
+        },
+        "ui": {
+            "subtitle": "خواتین کے کینسر کی ابتدائی آگاہی، علامات کی رہنمائی اور حفاظتی تعلیم",
+            "privacy_pill": "🔒 نجی · محفوظ نہیں ہوتا",
+            "erase_btn": "مٹائیں اور دوبارہ شروع کریں",
+            "disclaimer_prefix": "صرف تعلیمی آگاہی:",
+            "disclaimer_body": "ChatVivia تشخیص نہیں کرتا اور نہ ہی ڈاکٹر کا متبادل ہے۔ ہنگامی حالت میں فوراً طبی مدد لیں۔",
+            "step_prefix": "آگاہی چیک · مرحلہ",
+            "of": "از",
+            "skip_free": "براہِ راست سوال پوچھیں",
+            "placeholder": "اپنا جواب لکھیں یا کوئی سوال پوچھیں…",
+            "send": "بھیجیں",
+            "start_session": "سیشن شروع کریں",
+            "guided_btn": "5 مرحلوں کا چیک",
+            "free_btn": "کھل کر پوچھیں",
+            "signal_title": "آگاہی کا اشارہ",
+            "signal_pending": "زیرِ التوا",
+            "signal_headline_default": "چیک مکمل کریں یا علامات بتائیں",
+            "signal_summary_default": "یہاں غیر تشخیصی حفاظتی رہنمائی ظاہر ہوگی۔",
+            "noted_factors": "درج عوامل",
+            "screening_notes": "اسکریننگ کی ہدایات",
+            "guides_title": "مستند عوامی صحت گائیڈز",
+            "guides_caption": "WHO، NHS، CDC اور ACS کے مستند ذرائع",
+            "thinking": "سوچ رہا ہے…",
+        },
+    },
+    "id": {
+        "disclaimer": (
+            "Hanya untuk edukasi dan kesadaran kesehatan — ChatVivia tidak memberikan diagnosis medis dan tidak menggantikan dokter. "
+            "Selalu konsultasikan gejala Anda dengan tenaga medis."
+        ),
+        "emergency": (
+            "**Segera cari pertolongan medis darurat.**\n\n"
+            "Gejala yang Anda sebutkan memerlukan evaluasi medis segera. Hubungi **112** / **119** atau segera kunjungi UGD terdekat."
+        ),
+        "greeting_guided": (
+            "Halo dan selamat datang di **ChatVivia**, asisten kesadaran dini dan dukungan onkologi wanita Anda.\n\n"
+            "Saya dapat memandu Anda melalui **pemeriksaan kesadaran privat 5 pertanyaan** (usia, riwayat keluarga, riwayat reproduksi, "
+            "gaya hidup, dan gejala) lalu membagikan panduan skrining preventif dan sumber tepercaya.\n\n"
+            "*Sesi Anda hanya tersimpan sementara di memori dan tidak pernah disimpan ke disk. Hanya edukasi kesehatan, bukan diagnosis.*"
+        ),
+        "greeting_free": (
+            "Halo dan selamat datang di **ChatVivia**. Tanyakan apa saja tentang **kanker payudara, serviks, ovarium, atau rahim**, "
+            "tanda peringatan dini, dan skrining pencegahan."
+        ),
+        "steps": {
+            "age": (
+                "Pertama, berapa **usia** (atau rentang usia) Anda?",
+                [("Di bawah 25", "Usia saya 22 tahun"), ("25–39", "Usia saya 32 tahun"), ("40–49", "Usia saya 44 tahun"), ("50–64", "Usia saya 56 tahun"), ("65+", "Usia saya 68 tahun")],
+            ),
+            "family_history": (
+                "Apakah ada **riwayat keluarga** kanker payudara, ovarium, rahim, atau serviks (atau BRCA / sindrom Lynch)?",
+                [
+                    ("Tidak ada riwayat keluarga", "Tidak ada riwayat keluarga kanker"),
+                    ("Kanker payudara di keluarga", "Ibu atau saudara perempuan saya pernah kanker payudara"),
+                    ("Kanker ovarium / rahim", "Ada riwayat keluarga kanker ovarium atau rahim"),
+                    ("BRCA / sindrom Lynch", "Ada BRCA atau sindrom Lynch di keluarga"),
+                    ("Tidak yakin", "Saya tidak yakin mengenai riwayat keluarga"),
+                ],
+            ),
+            "reproductive_history": (
+                "Apakah Anda dalam tahap **pra-menopause atau pasca-menopause**, dan apakah skrining Pap smear / HPV Anda rutin?",
+                [
+                    ("Pra-menopause, skrining rutin", "Pra-menopause dan skrining serviks rutin"),
+                    ("Pra-menopause, skrining terlewat", "Pra-menopause dan skrining terlewat"),
+                    ("Pasca-menopause", "Saya sudah pasca-menopause"),
+                    ("Lewati", "Saya ingin melewati pertanyaan ini"),
+                ],
+            ),
+            "lifestyle": (
+                "Apakah ada **faktor gaya hidup** yang perlu diperhatikan (merokok, alkohol, aktivitas fisik)?",
+                [
+                    ("Tidak merokok, aktif", "Tidak merokok, olahraga teratur"),
+                    ("Merokok", "Saya merokok saat ini"),
+                    ("Konsumsi alkohol rutin", "Konsumsi alkohol rutin"),
+                    ("Kurang aktivitas fisik", "Aktivitas fisik rendah"),
+                    ("Lewati", "Tidak ada faktor khusus"),
+                ],
+            ),
+            "symptoms": (
+                "Terakhir, apakah Anda mengalami **gejala baru atau menetap** saat ini (benjolan payudara, perdarahan vagina tidak biasa, perut kembung terus-menerus, nyeri panggul, atau tidak ada)?",
+                [
+                    ("Tidak ada gejala saat ini", "Tidak ada gejala, hanya ingin belajar pencegahan"),
+                    ("Benjolan payudara / perubahan puting", "Saya merasakan benjolan baru di payudara"),
+                    ("Perdarahan vagina tidak biasa", "Saya mengalami perdarahan vagina tidak biasa"),
+                    ("Kembung menetap / nyeri panggul", "Saya mengalami perut kembung menetap dan nyeri panggul"),
+                    ("Keputihan tidak biasa", "Saya mengalami keputihan tidak biasa"),
+                ],
+            ),
+        },
+        "post_replies": [
+            ("Pertanyaan untuk dokter", "Pertanyaan apa yang sebaiknya saya tanyakan ke dokter saat konsultasi?"),
+            ("Tanda dini kanker payudara", "Jelaskan tanda awal kanker payudara dan mamografi"),
+            ("Skrining serviks & HPV", "Jelaskan skrining Pap smear, tes HPV, dan vaksinasi HPV"),
+            ("Tanda kanker ovarium & rahim", "Apa tanda peringatan kanker ovarium dan rahim?"),
+        ],
+        "risk": {
+            "low": ("Kesadaran Preventif Rutin", "Tidak ada tanda peringatan mendesak yang teridentifikasi. Menjaga skrining rutin adalah langkah yang sangat baik."),
+            "moderate": ("Disarankan Diskusi Medis", "Beberapa faktor atau gejala yang Anda sebutkan sebaiknya didiskusikan dengan dokter atau ginekolog."),
+            "high": ("Disarankan Pemeriksaan Medis Segera", "Beberapa gejala yang Anda bagikan sebaiknya segera diperiksa oleh tenaga medis. Banyak penyebab yang jinak, dan pemeriksaan dini memberi ketenangan."),
+        },
+        "ui": {
+            "subtitle": "Kesadaran Dini, Panduan Gejala & Edukasi Preventif Onkologi Wanita",
+            "privacy_pill": "🔒 Privat · Tidak Disimpan",
+            "erase_btn": "Hapus & Mulai Ulang",
+            "disclaimer_prefix": "Hanya edukasi kesehatan:",
+            "disclaimer_body": "ChatVivia tidak mendiagnosis penyakit dan tidak menggantikan dokter. Untuk gejala darurat, segera ke UGD.",
+            "step_prefix": "Pemeriksaan Kesadaran · Langkah",
+            "of": "dari",
+            "skip_free": "Lanjut ke tanya jawab bebas",
+            "placeholder": "Tulis jawaban atau ajukan pertanyaan…",
+            "send": "Kirim",
+            "start_session": "Mulai Sesi",
+            "guided_btn": "Cek 5 Langkah",
+            "free_btn": "Tanya Bebas",
+            "signal_title": "Sinyal Kesadaran",
+            "signal_pending": "Menunggu",
+            "signal_headline_default": "Selesaikan cek atau bagikan gejala",
+            "signal_summary_default": "Panduan preventif non-diagnostik Anda akan muncul di sini.",
+            "noted_factors": "Faktor Tercatat",
+            "screening_notes": "Catatan Skrining Preventif",
+            "guides_title": "Panduan Kesehatan Publik Tepercaya",
+            "guides_caption": "Dikurasi dari WHO, NHS, CDC, dan ACS",
+            "thinking": "Sedang berpikir…",
+        },
+    },
+    "ru": {
+        "disclaimer": (
+            "Только для образовательной осведомлённости — ChatVivia не ставит диагнозов и не заменяет врача. "
+            "При любых симптомах обязательно обратитесь к специалисту."
+        ),
+        "emergency": (
+            "**Пожалуйста, немедленно обратитесь за экстренной медицинской помощью.**\n\n"
+            "Описанные симптомы требуют срочного осмотра врача. Позвоните **103** или **112** либо обратитесь в ближайшее отделение скорой помощи."
+        ),
+        "greeting_guided": (
+            "Здравствуйте и добро пожаловать в **ChatVivia** — ваш помощник по ранней осведомлённости и профилактике женской онкологии.\n\n"
+            "Я могу провести для вас короткую конфиденциальную **проверку из 5 вопросов** (возраст, семейный анамнез, "
+            "репродуктивное здоровье, образ жизни и симптомы) и поделиться рекомендациями по скринингу и надёжными источниками.\n\n"
+            "*Сессия хранится только во временной памяти и никогда не сохраняется на диск. Это просвещение, а не медицинский диагноз.*"
+        ),
+        "greeting_free": (
+            "Здравствуйте и добро пожаловать в **ChatVivia**. Задайте любой вопрос о **раке молочной железы, шейки матки, "
+            "яичников или эндометрия**, ранних признаках и профилактическом скрининге."
+        ),
+        "steps": {
+            "age": (
+                "Сначала подскажите ваш **возраст** (или возрастную группу)?",
+                [("До 25", "Мне 22 года"), ("25–39", "Мне 32 года"), ("40–49", "Мне 44 года"), ("50–64", "Мне 56 лет"), ("65+", "Мне 68 лет")],
+            ),
+            "family_history": (
+                "Есть ли в вашей **семье** случаи рака молочной железы, яичников, матки или шейки матки (или мутации BRCA / синдром Линча)?",
+                [
+                    ("Нет семейного анамнеза", "В семье нет известных случаев рака"),
+                    ("Рак молочной железы в семье", "У мамы или сестры был рак молочной железы"),
+                    ("Рак яичников / матки", "Семейный анамнез рака яичников или матки"),
+                    ("BRCA / синдром Линча", "В семье есть BRCA или синдром Линча"),
+                    ("Не уверена", "Я не уверена в семейном анамнезе"),
+                ],
+            ),
+            "reproductive_history": (
+                "Вы находитесь в **пре- или постменопаузе**, и проходите ли вы регулярно ПАП-тест / тест на ВПЧ?",
+                [
+                    ("Пременопауза, скрининг регулярно", "Пременопауза, скрининг прохожу регулярно"),
+                    ("Пременопауза, скрининг пропущен", "Пременопауза, давно не проходила скрининг"),
+                    ("Постменопауза", "У меня постменопауза"),
+                    ("Пропустить", "Предпочитаю пропустить этот вопрос"),
+                ],
+            ),
+            "lifestyle": (
+                "Есть ли **факторы образа жизни**, которые стоит учесть (курение, алкоголь, физическая активность)?",
+                [
+                    ("Не курю, активна", "Не курю, регулярная физическая активность"),
+                    ("Курю", "Я курю"),
+                    ("Регулярный алкоголь", "Регулярно употребляю алкоголь"),
+                    ("Низкая активность", "Малоподвижный образ жизни"),
+                    ("Пропустить", "Особых факторов нет"),
+                ],
+            ),
+            "symptoms": (
+                "Наконец, есть ли у вас сейчас **новые или сохраняющиеся симптомы** (уплотнение в груди, необычные вагинальные кровотечения, постоянное вздутие живота, тазовая боль или нет)?",
+                [
+                    ("Симптомов нет", "Симптомов нет, интересуюсь профилактикой"),
+                    ("Уплотнение в груди", "Я заметила новое уплотнение в груди"),
+                    ("Необычное вагинальное кровотечение", "У меня необычное вагинальное кровотечение"),
+                    ("Постоянное вздутие / боль в тазу", "Постоянное вздутие живота и боль в тазу"),
+                    ("Необычные выделения", "У меня необычные выделения"),
+                ],
+            ),
+        },
+        "post_replies": [
+            ("Вопросы врачу", "Какие вопросы задать врачу на приёме?"),
+            ("Признаки рака груди", "Расскажи о ранних признаках рака молочной железы и маммографии"),
+            ("Скрининг шейки матки и ВПЧ", "Объясни ПАП-тест, тест на ВПЧ и вакцинацию"),
+            ("Признаки рака яичников и матки", "Каковы тревожные признаки рака яичников и матки?"),
+        ],
+        "risk": {
+            "low": ("Плановая Профилактическая Осведомлённость", "Срочных тревожных признаков не выявлено. Регулярные профилактические осмотры — отличный шаг."),
+            "moderate": ("Рекомендуется Обсудить с Врачом", "Некоторые указанные симптомы или факторы стоит обсудить с терапевтом или гинекологом."),
+            "high": ("Рекомендуется Скорая Консультация Врача", "Некоторые упомянутые симптомы заслуживают скорой оценки специалиста. Многие причины доброкачественны, а ранний осмотр даёт спокойствие."),
+        },
+        "ui": {
+            "subtitle": "Ранняя Осведомлённость, Ориентир по Симптомам и Профилактическое Просвещение",
+            "privacy_pill": "🔒 Приватно · Не сохраняется",
+            "erase_btn": "Очистить и начать заново",
+            "disclaimer_prefix": "Только в образовательных целях:",
+            "disclaimer_body": "ChatVivia не ставит диагнозов и не заменяет врача. При экстренных симптомах немедленно обратитесь за помощью.",
+            "step_prefix": "Проверка · Шаг",
+            "of": "из",
+            "skip_free": "Перейти к свободным вопросам",
+            "placeholder": "Введите ответ или задайте вопрос…",
+            "send": "Отправить",
+            "start_session": "Начать сессию",
+            "guided_btn": "Проверка из 5 шагов",
+            "free_btn": "Свободный вопрос",
+            "signal_title": "Сигнал осведомлённости",
+            "signal_pending": "Ожидание",
+            "signal_headline_default": "Пройдите проверку или опишите симптомы",
+            "signal_summary_default": "Здесь появятся недиагностические рекомендации по профилактике.",
+            "noted_factors": "Отмеченные факторы",
+            "screening_notes": "Рекомендации по скринингу",
+            "guides_title": "Надёжные материалы по здоровью",
+            "guides_caption": "Источники ВОЗ (WHO), NHS, CDC и ACS",
+            "thinking": "Думаю…",
         },
     },
 }
