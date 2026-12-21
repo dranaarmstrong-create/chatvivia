@@ -1,0 +1,84 @@
+"""Integration tests for FastAPI endpoints, guided intake flow, and privacy erasure."""
+
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+
+
+def test_health_endpoint():
+    client = TestClient(create_app())
+    res = client.get("/api/health")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["status"] == "ok"
+    assert body["storage"] == "in-memory-only"
+
+
+def test_full_guided_intake_flow_and_privacy_delete():
+    client = TestClient(create_app())
+
+    # 1. Start guided session
+    start = client.post("/api/sessions", json={"guided_mode": True})
+    assert start.status_code == 200
+    data = start.json()
+    sid = data["session_id"]
+    assert data["intake_step"] == "age"
+    assert len(data["quick_replies"]) > 0
+
+    # 2. Age -> Family History -> Reproductive -> Lifestyle -> Symptoms
+    steps = [
+        ("I am 54", "family_history"),
+        ("My sister had breast cancer", "reproductive_history"),
+        ("I am post-menopausal", "lifestyle"),
+        ("Non-smoker, regular exercise", "symptoms"),
+        ("I noticed a new breast lump", "completed"),
+    ]
+    last_body = None
+    for msg, expected_step in steps:
+        res = client.post("/api/chat", json={"session_id": sid, "message": msg})
+        assert res.status_code == 200
+        last_body = res.json()
+        assert last_body["intake_step"] == expected_step
+
+    assert last_body is not None
+    assert last_body["risk_assessment"]["tier"] == "high"
+    assert last_body["risk_assessment"]["recommend_doctor_visit"] is True
+    assert len(last_body["recommended_articles"]) >= 2
+
+    # 3. Follow-up question after intake
+    followup = client.post(
+        "/api/chat",
+        json={"session_id": sid, "message": "What questions should I ask my doctor?"},
+    )
+    assert followup.status_code == 200
+    assert len(followup.json()["reply"]) > 20
+
+    # 4. Privacy erase
+    erase = client.delete(f"/api/sessions/{sid}")
+    assert erase.status_code == 200
+    assert erase.json()["deleted"] is True
+
+    # 5. Subsequent chat with erased session returns 404
+    after_erase = client.post("/api/chat", json={"session_id": sid, "message": "Hello?"})
+    assert after_erase.status_code == 404
+
+
+def test_emergency_escalation_interrupts_flow():
+    client = TestClient(create_app())
+    sid = client.post("/api/sessions", json={"guided_mode": False}).json()["session_id"]
+
+    res = client.post(
+        "/api/chat",
+        json={"session_id": sid, "message": "I am soaking through a pad every hour and fainting"},
+    )
+    assert res.status_code == 200
+    assert "immediate medical attention" in res.json()["reply"].lower()
+
+
+def test_articles_endpoint():
+    client = TestClient(create_app())
+    res = client.get("/api/knowledge/articles", params={"topic": "ovarian"})
+    assert res.status_code == 200
+    articles = res.json()
+    assert len(articles) >= 1
+    assert any("ovarian" in a["title"].lower() for a in articles)

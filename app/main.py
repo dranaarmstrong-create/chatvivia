@@ -1,0 +1,99 @@
+"""FastAPI application entrypoint for Women Oncology Support & Awareness Chatbot."""
+
+from pathlib import Path
+from typing import List, Optional
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.config import get_settings
+from app.conversation import ConversationManager
+from app.gemini_service import GeminiService
+from app.knowledge_base import recommend_articles
+from app.models import (
+    AwarenessArticle,
+    CancerTopic,
+    ChatRequest,
+    ChatResponse,
+    StartSessionRequest,
+)
+
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    gemini_service = GeminiService(settings)
+    manager = ConversationManager(gemini_service, ttl_minutes=settings.session_ttl_minutes)
+
+    app = FastAPI(
+        title=settings.app_name,
+        version="0.1.0",
+        description=(
+            "Privacy-first, non-diagnostic AI awareness chatbot for breast, cervical, "
+            "ovarian, and uterine/endometrial cancer education and symptom guidance."
+        ),
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    # Expose manager on app.state for easy inspection in tests
+    app.state.conversation_manager = manager
+    app.state.settings = settings
+
+    @app.get("/api/health")
+    def health_check():
+        return {
+            "status": "ok",
+            "mode": gemini_service.active_mode,
+            "model": settings.gemini_model,
+            "google_search_enabled": settings.enable_google_search,
+            "storage": "in-memory-only",
+        }
+
+    @app.post("/api/sessions", response_model=ChatResponse)
+    def start_session(payload: StartSessionRequest = StartSessionRequest()):
+        return manager.create_session(guided_mode=payload.guided_mode)
+
+    @app.post("/api/chat", response_model=ChatResponse)
+    def chat(payload: ChatRequest):
+        try:
+            return manager.handle_message(payload.session_id, payload.message)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.delete("/api/sessions/{session_id}")
+    def delete_session(session_id: str):
+        deleted = manager.delete_session(session_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Session not found.")
+        return {"deleted": True, "message": "Your session has been permanently cleared from memory."}
+
+    @app.get("/api/knowledge/articles", response_model=List[AwarenessArticle])
+    def list_articles(
+        topic: Optional[CancerTopic] = Query(default=None),
+        q: str = Query(default=""),
+        limit: int = Query(default=6, ge=1, le=12),
+    ):
+        topics = [topic] if topic else None
+        return recommend_articles(query=q, topics=topics, limit=limit)
+
+    if STATIC_DIR.exists():
+        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+        @app.get("/", include_in_schema=False)
+        def serve_index():
+            return FileResponse(STATIC_DIR / "index.html")
+
+    return app
+
+
+app = create_app()
