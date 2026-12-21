@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import get_settings
 from app.conversation import ConversationManager
 from app.gemini_service import GeminiService
+from app.i18n import SUPPORTED_LANGUAGES, TRANSLATIONS
 from app.knowledge_base import recommend_articles
 from app.models import (
     AwarenessArticle,
@@ -59,14 +60,28 @@ def create_app() -> FastAPI:
             "storage": "in-memory-only",
         }
 
+    @app.get("/api/languages")
+    def list_languages():
+        return {
+            "languages": SUPPORTED_LANGUAGES,
+            "ui": {code: data["ui"] for code, data in TRANSLATIONS.items()},
+        }
+
     @app.post("/api/sessions", response_model=ChatResponse)
     def start_session(payload: StartSessionRequest = StartSessionRequest()):
-        return manager.create_session(guided_mode=payload.guided_mode)
+        return manager.create_session(
+            guided_mode=payload.guided_mode,
+            language=payload.language,
+        )
 
     @app.post("/api/chat", response_model=ChatResponse)
     def chat(payload: ChatRequest):
         try:
-            return manager.handle_message(payload.session_id, payload.message)
+            return manager.handle_message(
+                payload.session_id,
+                payload.message,
+                language=payload.language,
+            )
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 

@@ -3,6 +3,8 @@
 import re
 from typing import Tuple
 
+from app.i18n import get_translation
+
 MEDICAL_DISCLAIMER = (
     "Educational awareness only — this assistant does not provide medical diagnoses, "
     "prescriptions, or treatment plans. Always consult a qualified healthcare professional "
@@ -52,16 +54,8 @@ def detect_emergency(user_message: str) -> bool:
     return any(re.search(pattern, lower) for pattern in EMERGENCY_PATTERNS)
 
 
-def build_emergency_response() -> str:
-    return (
-        "**Please seek immediate medical attention.**\n\n"
-        "What you are describing — such as very heavy bleeding, severe sudden pain, chest pain, "
-        "shortness of breath, or fainting — needs urgent in-person evaluation.\n\n"
-        "- Call your local emergency number (e.g., **911**, **999**, or **112**) or go to the nearest "
-        "emergency department right away.\n"
-        "- If someone is with you, let them know how you are feeling so they can help.\n\n"
-        "This awareness assistant cannot provide emergency medical care."
-    )
+def build_emergency_response(language: str = "en") -> str:
+    return get_translation(language)["emergency"]
 
 
 def enforce_non_diagnostic_guardrails(reply: str) -> Tuple[str, bool]:

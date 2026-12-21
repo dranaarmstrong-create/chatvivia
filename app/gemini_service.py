@@ -5,6 +5,7 @@ from typing import List, Optional
 
 from app.config import Settings
 from app.guardrails import SYSTEM_INSTRUCTION, enforce_non_diagnostic_guardrails
+from app.i18n import get_language_meta, get_translation
 from app.knowledge_base import KnowledgeEntry, format_knowledge_for_prompt
 from app.models import ChatMessage, IntakeProfile, RiskAssessment
 
@@ -97,8 +98,15 @@ class GeminiService:
         risk: Optional[RiskAssessment],
         kb_entries: List[KnowledgeEntry],
         extra_guidance: str = "",
+        language: str = "en",
     ) -> str:
         """Generate a medically safe awareness response via Gemini Interactions API or Demo Mode."""
+        lang_meta = get_language_meta(language)
+        lang_rule = (
+            f"IMPORTANT LANGUAGE REQUIREMENT: Write your entire response naturally, empathetically, "
+            f"and clearly in {lang_meta['name']} ({lang_meta['native_name']}). "
+            f"Keep all non-diagnostic medical safety guardrails strictly intact."
+        )
         if self._client is not None:
             try:
                 prompt = self._build_prompt(
@@ -107,12 +115,12 @@ class GeminiService:
                     profile=profile,
                     risk=risk,
                     kb_entries=kb_entries,
-                    extra_guidance=extra_guidance,
+                    extra_guidance=f"{extra_guidance}\n{lang_rule}".strip(),
                 )
                 kwargs = {
                     "model": self.settings.gemini_model,
                     "input": prompt,
-                    "system_instruction": SYSTEM_INSTRUCTION,
+                    "system_instruction": f"{SYSTEM_INSTRUCTION}\n\n{lang_rule}",
                     "store": False,  # Privacy-first: do not retain health conversations server-side
                 }
                 if self.settings.enable_google_search:
@@ -126,7 +134,7 @@ class GeminiService:
             except Exception as exc:
                 logger.warning("Gemini API call failed; using structured fallback response: %s", exc)
 
-        return self._generate_demo_reply(user_message, profile, risk, kb_entries)
+        return self._generate_demo_reply(user_message, profile, risk, kb_entries, language=language)
 
     def _generate_demo_reply(
         self,
@@ -134,17 +142,16 @@ class GeminiService:
         profile: IntakeProfile,
         risk: Optional[RiskAssessment],
         kb_entries: List[KnowledgeEntry],
+        language: str = "en",
     ) -> str:
         """Structured, empathetic response grounded in the curated KB when running without an API key."""
+        t = get_translation(language)
         parts: List[str] = []
 
-        if risk is not None and risk.triggered_indicators:
-            parts.append(
-                f"Thank you for sharing that with me. Based on what you've mentioned, "
-                f"your current awareness signal is **{risk.tier.value.capitalize()} — {risk.headline}**."
-            )
+        if risk is not None and (risk.triggered_indicators or language != "en"):
+            parts.append(f"**{risk.headline}**")
             parts.append(risk.summary)
-            if risk.screening_recommendations:
+            if risk.screening_recommendations and language == "en":
                 recs = "\n".join(f"- {rec}" for rec in risk.screening_recommendations)
                 parts.append(f"**Preventive & Screening Suggestions:**\n{recs}")
         elif kb_entries:
@@ -154,15 +161,8 @@ class GeminiService:
             parts.append(f"**Key early warning signs to know:**\n{signs}")
             parts.append(f"**Screening guidance:** {primary.screening_guidance}")
         else:
-            parts.append(
-                "I'm here to help with early awareness, symptom guidance, and preventive screening information "
-                "for breast, cervical, ovarian, and uterine/endometrial cancers."
-            )
+            parts.append(t["greeting_free"])
 
-        parts.append(
-            "Remember, this information is for awareness and education only — not a diagnosis. "
-            "If you have a new or persistent symptom, booking a visit with a doctor or gynecologist is always the best step. "
-            "Would you like to explore another topic, review screening schedules, or prepare questions for your doctor?"
-        )
+        parts.append(t["disclaimer"])
         safe_text, _ = enforce_non_diagnostic_guardrails("\n\n".join(parts))
         return safe_text

@@ -20,13 +20,19 @@
         <div class="brand-icon" aria-hidden="true">♡</div>
         <div>
           <h1>ChatVivia</h1>
-          <p class="subtitle">Women's Oncology Early Awareness, Symptom Guidance &amp; Preventive Education</p>
+          <p id="brand-subtitle" class="subtitle">Women's Oncology Early Awareness, Symptom Guidance &amp; Preventive Education</p>
         </div>
       </div>
 
       <div class="topbar-actions">
+        <label class="lang-picker" aria-label="Language">
+          <span aria-hidden="true">🌐</span>
+          <select id="language-select" aria-label="Select language">
+            <option value="en">English</option>
+          </select>
+        </label>
         <span id="mode-badge" class="pill pill-neutral" title="Active AI engine">Connecting…</span>
-        <span class="pill pill-privacy" title="Sessions are stored only in RAM and never written to disk">
+        <span id="privacy-pill" class="pill pill-privacy" title="Sessions are stored only in RAM and never written to disk">
           🔒 Private · Not Saved
         </span>
         <button id="clear-btn" class="btn btn-ghost" type="button" title="Immediately delete session from memory">
@@ -37,8 +43,8 @@
 
     <!-- Persistent Non-Diagnostic Disclaimer -->
     <div class="disclaimer-bar" role="note">
-      <strong>Educational awareness only:</strong> This assistant does <em>not</em> diagnose diseases or replace a doctor.
-      If you have urgent or severe symptoms, please seek immediate medical care.
+      <strong id="disclaimer-prefix">Educational awareness only:</strong>
+      <span id="disclaimer-body">ChatVivia does not diagnose diseases or replace a doctor. If you have urgent or severe symptoms, please seek immediate medical care.</span>
     </div>
 
     <!-- Main Two-Column Layout -->
@@ -79,7 +85,7 @@
       <aside class="sidebar" aria-label="Awareness summary and trusted resources">
         <!-- Mode Switcher -->
         <div class="card mode-card">
-          <h2>Start a Session</h2>
+          <h2 id="start-session-title">Start a Session</h2>
           <div class="mode-buttons">
             <button id="start-guided-btn" class="btn btn-secondary active" type="button">
               5-Step Awareness Check
@@ -93,7 +99,7 @@
         <!-- Awareness Signal Card -->
         <div id="risk-card" class="card risk-card">
           <div class="card-header-row">
-            <h2>Awareness Signal</h2>
+            <h2 id="signal-title">Awareness Signal</h2>
             <span id="risk-badge" class="risk-badge risk-pending">Pending</span>
           </div>
           <p id="risk-headline" class="risk-headline">Complete the check or share symptoms</p>
@@ -102,19 +108,19 @@
             reminders will appear here.
           </p>
           <div id="risk-indicators-wrap" class="risk-subblock hidden">
-            <h3>Noted Factors</h3>
+            <h3 id="noted-factors-title">Noted Factors</h3>
             <ul id="risk-indicators"></ul>
           </div>
           <div id="risk-screening-wrap" class="risk-subblock hidden">
-            <h3>Preventive Screening Notes</h3>
+            <h3 id="screening-notes-title">Preventive Screening Notes</h3>
             <ul id="risk-screening"></ul>
           </div>
         </div>
 
         <!-- Trusted Public-Health Articles -->
         <div class="card articles-card">
-          <h2>Trusted Public-Health Guides</h2>
-          <p class="card-caption">Curated from WHO, NHS, CDC, and American Cancer Society</p>
+          <h2 id="guides-title">Trusted Public-Health Guides</h2>
+          <p id="guides-caption" class="card-caption">Curated from WHO, NHS, CDC, and American Cancer Society</p>
           <div id="articles-list" class="articles-list"></div>
         </div>
       </aside>

@@ -1,6 +1,9 @@
 const state = {
   sessionId: null,
   guidedMode: true,
+  language: "en",
+  languages: [],
+  uiStrings: {},
   busy: false,
 };
 
@@ -13,8 +16,13 @@ const STEP_INDEX = {
 };
 
 const els = {
+  brandSubtitle: document.getElementById("brand-subtitle"),
+  languageSelect: document.getElementById("language-select"),
   modeBadge: document.getElementById("mode-badge"),
+  privacyPill: document.getElementById("privacy-pill"),
   clearBtn: document.getElementById("clear-btn"),
+  disclaimerPrefix: document.getElementById("disclaimer-prefix"),
+  disclaimerBody: document.getElementById("disclaimer-body"),
   progressStrip: document.getElementById("progress-strip"),
   progressLabel: document.getElementById("progress-label"),
   progressFill: document.getElementById("progress-fill"),
@@ -24,17 +32,54 @@ const els = {
   chatForm: document.getElementById("chat-form"),
   chatInput: document.getElementById("chat-input"),
   sendBtn: document.getElementById("send-btn"),
+  startSessionTitle: document.getElementById("start-session-title"),
   startGuidedBtn: document.getElementById("start-guided-btn"),
   startFreeBtn: document.getElementById("start-free-btn"),
+  signalTitle: document.getElementById("signal-title"),
   riskBadge: document.getElementById("risk-badge"),
   riskHeadline: document.getElementById("risk-headline"),
   riskSummary: document.getElementById("risk-summary"),
+  notedFactorsTitle: document.getElementById("noted-factors-title"),
   riskIndicatorsWrap: document.getElementById("risk-indicators-wrap"),
   riskIndicators: document.getElementById("risk-indicators"),
+  screeningNotesTitle: document.getElementById("screening-notes-title"),
   riskScreeningWrap: document.getElementById("risk-screening-wrap"),
   riskScreening: document.getElementById("risk-screening"),
+  guidesTitle: document.getElementById("guides-title"),
+  guidesCaption: document.getElementById("guides-caption"),
   articlesList: document.getElementById("articles-list"),
 };
+
+function currentUi() {
+  return state.uiStrings[state.language] || state.uiStrings.en || {};
+}
+
+function applyUiLanguage(langCode) {
+  state.language = langCode;
+  const meta = state.languages.find((l) => l.code === langCode) || { rtl: false };
+  document.documentElement.lang = langCode;
+  document.documentElement.dir = meta.rtl ? "rtl" : "ltr";
+
+  const ui = currentUi();
+  if (!ui.subtitle) return;
+
+  els.brandSubtitle.textContent = ui.subtitle;
+  els.privacyPill.textContent = ui.privacy_pill;
+  els.clearBtn.textContent = ui.erase_btn;
+  els.disclaimerPrefix.textContent = ui.disclaimer_prefix;
+  els.disclaimerBody.textContent = ui.disclaimer_body;
+  els.switchFreeBtn.textContent = ui.skip_free;
+  els.chatInput.placeholder = ui.placeholder;
+  els.sendBtn.textContent = ui.send;
+  els.startSessionTitle.textContent = ui.start_session;
+  els.startGuidedBtn.textContent = ui.guided_btn;
+  els.startFreeBtn.textContent = ui.free_btn;
+  els.signalTitle.textContent = ui.signal_title;
+  els.notedFactorsTitle.textContent = ui.noted_factors;
+  els.screeningNotesTitle.textContent = ui.screening_notes;
+  els.guidesTitle.textContent = ui.guides_title;
+  els.guidesCaption.textContent = ui.guides_caption;
+}
 
 function escapeHtml(text) {
   return text
@@ -105,17 +150,20 @@ function updateProgress(intakeStep, guidedMode) {
     return;
   }
   const idx = STEP_INDEX[intakeStep];
+  const ui = currentUi();
   els.progressStrip.classList.remove("hidden");
-  els.progressLabel.textContent = `Awareness Check · Step ${idx} of 5`;
+  els.progressLabel.textContent = `${ui.step_prefix || "Step"} ${idx} ${ui.of || "of"} 5`;
   els.progressFill.style.width = `${idx * 20}%`;
 }
 
 function updateRiskCard(risk) {
+  const ui = currentUi();
   if (!risk) {
     els.riskBadge.className = "risk-badge risk-pending";
-    els.riskBadge.textContent = "Pending";
-    els.riskHeadline.textContent = "Complete the check or share symptoms";
+    els.riskBadge.textContent = ui.signal_pending || "Pending";
+    els.riskHeadline.textContent = ui.signal_headline_default || "Complete the check or share symptoms";
     els.riskSummary.textContent =
+      ui.signal_summary_default ||
       "As you share age, history, or symptoms, personalized non-diagnostic awareness signals and screening reminders will appear here.";
     els.riskIndicatorsWrap.classList.add("hidden");
     els.riskScreeningWrap.classList.add("hidden");
@@ -124,7 +172,7 @@ function updateRiskCard(risk) {
 
   const tier = risk.tier || "low";
   els.riskBadge.className = `risk-badge risk-${tier}`;
-  els.riskBadge.textContent = `${tier} awareness`;
+  els.riskBadge.textContent = tier.toUpperCase();
   els.riskHeadline.textContent = risk.headline;
   els.riskSummary.textContent = risk.summary;
 
@@ -169,7 +217,7 @@ function setModeBadge(mode) {
     els.modeBadge.textContent = "✨ Gemini AI Active";
   } else {
     els.modeBadge.textContent = "🧪 Local Demo Mode";
-    els.modeBadge.title = "Add GEMINI_API_KEY in .env to enable live Gemini responses";
+    els.modeBadge.title = "Add GEMINI_API_KEY in Render Environment to enable live Gemini responses";
   }
 }
 
@@ -177,6 +225,33 @@ function setBusy(isBusy) {
   state.busy = isBusy;
   els.sendBtn.disabled = isBusy;
   els.chatInput.disabled = isBusy;
+  els.languageSelect.disabled = isBusy;
+}
+
+async function loadLanguages() {
+  try {
+    const res = await fetch("/api/languages");
+    const data = await res.json();
+    state.languages = data.languages || [];
+    state.uiStrings = data.ui || {};
+
+    els.languageSelect.innerHTML = "";
+    state.languages.forEach((lang) => {
+      const opt = document.createElement("option");
+      opt.value = lang.code;
+      opt.textContent = `${lang.native_name} (${lang.name})`;
+      els.languageSelect.appendChild(opt);
+    });
+
+    // Auto-select browser language if supported
+    const browserLang = (navigator.language || "en").toLowerCase().split("-")[0];
+    const matched = state.languages.find((l) => l.code === browserLang);
+    state.language = matched ? matched.code : "en";
+    els.languageSelect.value = state.language;
+    applyUiLanguage(state.language);
+  } catch {
+    state.language = "en";
+  }
 }
 
 async function startSession(guidedMode = true) {
@@ -195,7 +270,7 @@ async function startSession(guidedMode = true) {
     const res = await fetch("/api/sessions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ guided_mode: guidedMode }),
+      body: JSON.stringify({ guided_mode: guidedMode, language: state.language }),
     });
     const data = await res.json();
     state.sessionId = data.session_id;
@@ -219,14 +294,19 @@ async function sendMessage(text) {
   appendMessage("user", clean);
   els.chatInput.value = "";
   els.quickReplies.innerHTML = "";
-  const typingEl = appendMessage("assistant", "Thinking…", true);
+  const ui = currentUi();
+  const typingEl = appendMessage("assistant", ui.thinking || "Thinking…", true);
   setBusy(true);
 
   try {
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session_id: state.sessionId, message: clean }),
+      body: JSON.stringify({
+        session_id: state.sessionId,
+        message: clean,
+        language: state.language,
+      }),
     });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
@@ -257,10 +337,18 @@ els.chatForm.addEventListener("submit", (e) => {
   sendMessage(els.chatInput.value);
 });
 
+els.languageSelect.addEventListener("change", () => {
+  applyUiLanguage(els.languageSelect.value);
+  startSession(state.guidedMode);
+});
+
 els.clearBtn.addEventListener("click", () => startSession(state.guidedMode));
 els.startGuidedBtn.addEventListener("click", () => startSession(true));
 els.startFreeBtn.addEventListener("click", () => startSession(false));
 els.switchFreeBtn.addEventListener("click", () => startSession(false));
 
 // Initialize on load
-startSession(true);
+(async function init() {
+  await loadLanguages();
+  await startSession(true);
+})();

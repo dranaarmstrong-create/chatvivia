@@ -82,3 +82,45 @@ def test_articles_endpoint():
     articles = res.json()
     assert len(articles) >= 1
     assert any("ovarian" in a["title"].lower() for a in articles)
+
+
+def test_languages_endpoint_and_rtl():
+    client = TestClient(create_app())
+    res = client.get("/api/languages")
+    assert res.status_code == 200
+    body = res.json()
+    codes = {lang["code"] for lang in body["languages"]}
+    assert {"en", "es", "fr", "pt", "it", "de", "sr", "ar", "ja", "hi"}.issubset(codes)
+
+    # Arabic session should return rtl=True and Arabic text
+    ar = client.post("/api/sessions", json={"guided_mode": True, "language": "ar"}).json()
+    assert ar["language"] == "ar"
+    assert ar["rtl"] is True
+    assert "ChatVivia" in ar["reply"]
+
+
+def test_multilingual_spanish_guided_flow_detects_high_risk():
+    client = TestClient(create_app())
+    start = client.post("/api/sessions", json={"guided_mode": True, "language": "es"}).json()
+    sid = start["session_id"]
+    assert start["language"] == "es"
+    assert "bienvenida" in start["reply"].lower()
+
+    steps = [
+        "Tengo 48 años",
+        "Mi madre tuvo cáncer de mama",
+        "Estoy en post-menopausia",
+        "No fumo, hago ejercicio regularmente",
+        "Noté un bulto nuevo en el seno",
+    ]
+    last = None
+    for msg in steps:
+        res = client.post("/api/chat", json={"session_id": sid, "message": msg, "language": "es"})
+        assert res.status_code == 200
+        last = res.json()
+
+    assert last is not None
+    assert last["intake_step"] == "completed"
+    assert last["risk_assessment"]["tier"] == "high"
+    assert "Consulta Médica Pronta" in last["risk_assessment"]["headline"]
+

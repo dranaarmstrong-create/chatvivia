@@ -92,6 +92,33 @@ body {
   gap: 8px;
 }
 
+.lang-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+}
+
+.lang-picker select {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+[dir="rtl"] .message ul,
+[dir="rtl"] .risk-subblock ul {
+  margin-left: 0;
+  margin-right: 18px;
+}
+
 .pill {
   font-size: 0.76rem;
   font-weight: 600;

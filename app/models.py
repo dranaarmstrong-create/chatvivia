@@ -78,6 +78,7 @@ class QuickReply(BaseModel):
 
 class SessionState(BaseModel):
     session_id: str
+    language: str = "en"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     intake_step: IntakeStep = IntakeStep.GREETING
@@ -89,15 +90,19 @@ class SessionState(BaseModel):
 
 class StartSessionRequest(BaseModel):
     guided_mode: bool = True
+    language: str = "en"
 
 
 class ChatRequest(BaseModel):
     session_id: str
     message: str = Field(..., min_length=1, max_length=4000)
+    language: Optional[str] = None
 
 
 class ChatResponse(BaseModel):
     session_id: str
+    language: str = "en"
+    rtl: bool = False
     reply: str
     intake_step: IntakeStep
     guided_mode: bool

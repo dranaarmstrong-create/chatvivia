@@ -8,18 +8,19 @@ non-diagnostic awareness guidance signals (Low / Moderate / High).
 import re
 from typing import List, Set, Tuple
 
+from app.i18n import get_translation
 from app.models import CancerTopic, IntakeProfile, RiskAssessment, RiskTier
 
 
-# High-priority symptoms that warrant prompt clinical evaluation
+# High-priority symptoms (English + multilingual keywords) that warrant prompt clinical evaluation
 HIGH_PRIORITY_SYMPTOMS: List[Tuple[str, str, CancerTopic]] = [
-    (r"\b(breast\s+lump|lump\s+in\s+(my\s+)?breast|underarm\s+lump|armpit\s+lump|thickening)\b", "New breast or underarm lump/thickening", CancerTopic.BREAST),
-    (r"\b(bloody\s+nipple|nipple\s+discharge|nipple\s+(retraction|inverted|turning\s+inward)|skin\s+dimpling|orange\s+peel)\b", "Nipple changes or breast skin dimpling", CancerTopic.BREAST),
-    (r"\b(post[- ]?menopausal\s+bleeding|bleeding\s+after\s+menopause|spotting\s+after\s+menopause)\b", "Vaginal bleeding or spotting after menopause", CancerTopic.UTERINE),
-    (r"\b(bleeding\s+after\s+(sex|intercourse)|post[- ]?coital\s+bleeding)\b", "Bleeding after intercourse", CancerTopic.CERVICAL),
-    (r"\b(bleeding\s+between\s+periods|abnormal\s+(vaginal\s+)?bleeding|unusual\s+bleeding|very\s+heavy\s+bleeding)\b", "Abnormal or intermenstrual vaginal bleeding", CancerTopic.UTERINE),
-    (r"\b(persistent\s+bloating|bloating\s+(for|over)\s+(weeks|months)|constant\s+bloating)\b", "Persistent abdominal bloating", CancerTopic.OVARIAN),
-    (r"\b(unexplained\s+weight\s+loss|losing\s+weight\s+without\s+trying)\b", "Unexplained weight loss", CancerTopic.GENERAL),
+    (r"(breast\s+lump|lump\s+in\s+(my\s+)?breast|underarm\s+lump|armpit\s+lump|thickening|bulto\s+(nuevo\s+)?en\s+el\s+seno|boule\s+au\s+sein|n[oó]dulo\s+na\s+mama|nodulo\s+al\s+seno|knoten\s+in\s+der\s+brust|kvr[zž]ic[au]\s+u\s+dojci|كتلة\s+(جديدة\s+)?في\s+الثدي|乳房.*しこり|स्तन\s+में.*गांठ)", "New breast or underarm lump/thickening", CancerTopic.BREAST),
+    (r"(bloody\s+nipple|nipple\s+discharge|nipple\s+(retraction|inverted|turning\s+inward)|skin\s+dimpling|orange\s+peel)", "Nipple changes or breast skin dimpling", CancerTopic.BREAST),
+    (r"(post[- ]?menopausal\s+bleeding|bleeding\s+after\s+menopause|spotting\s+after\s+menopause|sangrado\s+despu[eé]s\s+de\s+la\s+menopausia|saignements?\s+apr[eè]s\s+la\s+m[eé]nopause)", "Vaginal bleeding or spotting after menopause", CancerTopic.UTERINE),
+    (r"(bleeding\s+after\s+(sex|intercourse)|post[- ]?coital\s+bleeding)", "Bleeding after intercourse", CancerTopic.CERVICAL),
+    (r"(bleeding\s+between\s+periods|abnormal\s+(vaginal\s+)?bleeding|unusual\s+(vaginal\s+)?bleeding|very\s+heavy\s+bleeding|sangrado\s+vaginal|saignements?\s+vaginaux\s+inhabituels|sangramento\s+vaginal\s+incomum|sanguinamento\s+vaginale\s+anomalo|ungew[oö]hnliche\s+vaginale\s+blutung|neuobi[cč]ajeno\s+vaginalno\s+krvarenje|نزيف\s+مهبلي\s+غير\s+معتاد|不正出血|असामान्य\s+योनि\s+रक्तस्राव)", "Abnormal or intermenstrual vaginal bleeding", CancerTopic.UTERINE),
+    (r"(persistent\s+bloating|bloating\s+(for|over)\s+(weeks|months)|constant\s+bloating|hinchaz[oó]n\s+persistente|ballonnements?\s+persistants?|incha[cç]o\s+persistente|gonfiore\s+persistente|anhaltende\s+bl[aä]hungen|uporn[au]\s+nadutost|انتفاخ\s+مستمر|お腹の張り.*続|लगातार\s+पेट\s+फूलना)", "Persistent abdominal bloating", CancerTopic.OVARIAN),
+    (r"(unexplained\s+weight\s+loss|losing\s+weight\s+without\s+trying)", "Unexplained weight loss", CancerTopic.GENERAL),
 ]
 
 # Moderate-priority / persistent symptoms to monitor and discuss with a doctor
@@ -105,7 +106,7 @@ def extract_profile_signals(text: str, profile: IntakeProfile) -> IntakeProfile:
     return profile
 
 
-def evaluate_risk(profile: IntakeProfile, latest_text: str = "") -> RiskAssessment:
+def evaluate_risk(profile: IntakeProfile, latest_text: str = "", language: str = "en") -> RiskAssessment:
     """Evaluate awareness risk tier (Low / Moderate / High) from intake profile + latest message."""
     combined_symptoms_text = " ".join(
         filter(None, [profile.symptoms_raw, " ".join(profile.symptoms), latest_text])
@@ -198,33 +199,21 @@ def evaluate_risk(profile: IntakeProfile, latest_text: str = "") -> RiskAssessme
             "Because of your family history, consider asking a clinician whether genetic counseling or earlier/enhanced screening is right for you."
         )
 
-    # 6. Determine Risk Awareness Tier
+    # 6. Determine Risk Awareness Tier (localized headline & summary)
+    t_risk = get_translation(language)["risk"]
     if high_flag or score >= 6:
         tier = RiskTier.HIGH
-        headline = "Prompt Medical Check Recommended"
-        summary = (
-            "Some of the symptoms or risk factors you shared deserve a prompt evaluation by a healthcare "
-            "professional. Many non-cancerous conditions can cause similar symptoms, so getting checked "
-            "early is the best way to get clarity and peace of mind."
-        )
+        headline, summary = t_risk["high"]
         recommend_doctor = True
         urgent = True
     elif score >= 3 or moderate_count >= 1:
         tier = RiskTier.MODERATE
-        headline = "Follow-Up & Preventive Discussion Advised"
-        summary = (
-            "You shared a few symptoms or background risk factors worth discussing with a doctor or "
-            "gynecologist — especially if any symptoms are new or last longer than 2 weeks."
-        )
+        headline, summary = t_risk["moderate"]
         recommend_doctor = True
         urgent = False
     else:
         tier = RiskTier.LOW
-        headline = "Routine Preventive Awareness"
-        summary = (
-            "Based on what you shared, no high-priority warning signs were identified. Staying up to date "
-            "with routine screenings and knowing early warning signs are great proactive steps."
-        )
+        headline, summary = t_risk["low"]
         recommend_doctor = False
         urgent = False
 
