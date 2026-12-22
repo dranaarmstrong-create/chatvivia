@@ -85,6 +85,8 @@ const els = {
   clinicCtaInput: document.getElementById("clinic-cta-input"),
   clinicBookInput: document.getElementById("clinic-book-input"),
   clinicResetBtn: document.getElementById("clinic-reset-btn"),
+  clinicWidgetCode: document.getElementById("clinic-widget-code"),
+  copyWidgetBtn: document.getElementById("copy-widget-btn"),
   clinicEmbedCode: document.getElementById("clinic-embed-code"),
   copyEmbedBtn: document.getElementById("copy-embed-btn"),
   // Doctor Visit Prep Modal
@@ -486,14 +488,23 @@ function applyClinicBranding({ name, color, bookUrl, ctaLabel }) {
 
 function updateClinicEmbedCode({ name, color, bookUrl, ctaLabel }) {
   const params = new URLSearchParams();
+  params.set("embed", "1");
   if (name && name !== "ChatVivia") params.set("clinic", name);
   if (color && color !== "#8e3b63") params.set("color", color);
   if (bookUrl) params.set("book", bookUrl);
   if (ctaLabel && ctaLabel !== "Book a Screening / Consult") params.set("cta", ctaLabel);
 
   const base = window.location.origin;
-  const src = params.toString() ? `${base}/?${params.toString()}` : `${base}/`;
-  els.clinicEmbedCode.value = `<iframe src="${src}" width="100%" height="760" style="border:1px solid #eadce3;border-radius:16px;" title="${name || "ChatVivia"}"></iframe>`;
+  const src = `${base}/?${params.toString()}`;
+  els.clinicEmbedCode.value = `<iframe src="${src}" width="100%" height="760" style="border:1px solid #eadce3;border-radius:16px;" allow="microphone" title="${name || "ChatVivia"}"></iframe>`;
+
+  // 1-Line Floating Chat Bubble Script
+  const attrs = [`src="${base}/static/widget.js"`];
+  if (name && name !== "ChatVivia") attrs.push(`data-clinic="${name.replace(/"/g, "&quot;")}"`);
+  if (color && color !== "#8e3b63") attrs.push(`data-color="${color}"`);
+  if (bookUrl) attrs.push(`data-book="${bookUrl.replace(/"/g, "&quot;")}"`);
+  if (ctaLabel && ctaLabel !== "Book a Screening / Consult") attrs.push(`data-cta="${ctaLabel.replace(/"/g, "&quot;")}"`);
+  els.clinicWidgetCode.value = `<script ${attrs.join(" ")}></script>`;
 }
 
 function initClinicBrandingFromUrl() {
@@ -502,6 +513,11 @@ function initClinicBrandingFromUrl() {
   const color = params.get("color") || "#8e3b63";
   const bookUrl = params.get("book") || "";
   const ctaLabel = params.get("cta") || "Book a Screening / Consult";
+  const isEmbedded = params.get("embed") === "1";
+
+  if (isEmbedded && els.clinicModalBtn) {
+    els.clinicModalBtn.classList.add("hidden");
+  }
 
   els.clinicNameInput.value = name;
   els.clinicColorInput.value = /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#8e3b63";
@@ -541,6 +557,16 @@ els.clinicResetBtn.addEventListener("click", () => {
   els.clinicBookInput.value = "";
   els.clinicCtaInput.value = "Book a Screening / Consult";
   applyClinicBranding({ name: "ChatVivia", color: "#8e3b63", bookUrl: "", ctaLabel: "Book a Screening / Consult" });
+});
+
+els.copyWidgetBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(els.clinicWidgetCode.value);
+    els.copyWidgetBtn.textContent = "Copied ✓";
+    setTimeout(() => (els.copyWidgetBtn.textContent = "Copy 1-Line Script"), 1800);
+  } catch {
+    els.clinicWidgetCode.select();
+  }
 });
 
 els.copyEmbedBtn.addEventListener("click", async () => {

@@ -214,5 +214,14 @@ def test_analyze_report_endpoint_validation_and_demo_explanation():
     assert missing.status_code == 404
 
 
+def test_clinic_floating_widget_script_served():
+    client = TestClient(create_app())
+    res = client.get("/static/widget.js")
+    assert res.status_code == 200
+    assert "cv-launcher" in res.text
+    assert "data-clinic" in res.text
+
+
+
 
 
