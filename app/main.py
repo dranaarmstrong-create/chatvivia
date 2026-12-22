@@ -12,6 +12,7 @@ from app.calendar_export import build_screening_ics
 from app.config import get_settings
 from app.conversation import ConversationManager
 from app.gemini_service import GeminiService
+from app.hospitals import CancerHospital, filter_hospitals
 from app.i18n import SUPPORTED_LANGUAGES, TRANSLATIONS, get_language_meta, get_translation, normalize_language
 from app.knowledge_base import recommend_articles
 from app.models import (
@@ -191,6 +192,13 @@ def create_app() -> FastAPI:
     ):
         topics = [topic] if topic else None
         return recommend_articles(query=q, topics=topics, limit=limit)
+
+    @app.get("/api/hospitals", response_model=List[CancerHospital])
+    def list_hospitals(
+        region: Optional[str] = Query(default=None),
+        q: str = Query(default=""),
+    ):
+        return filter_hospitals(region=region, query=q)
 
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

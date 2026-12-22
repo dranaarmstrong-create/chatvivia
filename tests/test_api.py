@@ -222,6 +222,26 @@ def test_clinic_floating_widget_script_served():
     assert "data-clinic" in res.text
 
 
+def test_hospitals_directory_endpoint():
+    client = TestClient(create_app())
+
+    all_res = client.get("/api/hospitals")
+    assert all_res.status_code == 200
+    assert len(all_res.json()) == 15
+
+    for region in ("uk", "europe", "usa"):
+        r = client.get("/api/hospitals", params={"region": region})
+        assert r.status_code == 200
+        items = r.json()
+        assert len(items) >= 4
+        assert all(h["region"] == region for h in items)
+
+    search = client.get("/api/hospitals", params={"q": "marsden"}).json()
+    assert len(search) == 1
+    assert "Royal Marsden" in search[0]["name"]
+
+
+
 
 
 

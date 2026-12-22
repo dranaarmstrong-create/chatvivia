@@ -558,6 +558,51 @@ body {
   color: var(--text-muted);
 }
 
+/* Hospitals Directory */
+.region-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.region-tab {
+  flex: 1;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.region-tab.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.hospital-search {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  color: var(--text);
+  margin-bottom: 10px;
+  outline: none;
+}
+
+.hospital-search:focus {
+  border-color: var(--primary);
+}
+
+.hospitals-list {
+  max-height: 290px;
+  overflow-y: auto;
+}
+
 .hidden {
   display: none !important;
 }

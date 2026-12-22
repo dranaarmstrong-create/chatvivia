@@ -76,6 +76,9 @@ const els = {
   guidesTitle: document.getElementById("guides-title"),
   guidesCaption: document.getElementById("guides-caption"),
   articlesList: document.getElementById("articles-list"),
+  hospitalSearch: document.getElementById("hospital-search"),
+  hospitalsList: document.getElementById("hospitals-list"),
+  regionTabs: document.querySelectorAll(".region-tab"),
   // Clinic White-Label Modal
   clinicModal: document.getElementById("clinic-modal"),
   clinicModalClose: document.getElementById("clinic-modal-close"),
@@ -748,12 +751,65 @@ els.reportForm.addEventListener("submit", async (e) => {
   }
 });
 
+// ---- Leading Cancer Hospitals Directory ----
+let activeHospitalRegion = "uk";
+
+async function loadHospitals() {
+  if (!els.hospitalsList) return;
+  const q = (els.hospitalSearch ? els.hospitalSearch.value : "").trim();
+  const params = new URLSearchParams();
+  if (q) {
+    params.set("q", q);
+  } else if (activeHospitalRegion) {
+    params.set("region", activeHospitalRegion);
+  }
+
+  try {
+    const res = await fetch(`/api/hospitals?${params.toString()}`);
+    const hospitals = await res.json();
+    els.hospitalsList.innerHTML = "";
+    if (!hospitals.length) {
+      els.hospitalsList.innerHTML = '<p class="card-caption">No matching hospitals found.</p>';
+      return;
+    }
+    hospitals.forEach((h) => {
+      const a = document.createElement("a");
+      a.className = "article-item";
+      a.href = h.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.innerHTML = `
+        <div class="article-source">${escapeHtml(h.city)}, ${escapeHtml(h.country)}</div>
+        <div class="article-title">${escapeHtml(h.name)} ↗</div>
+        <div class="article-summary">${escapeHtml(h.focus)}</div>
+      `;
+      els.hospitalsList.appendChild(a);
+    });
+  } catch {
+    els.hospitalsList.innerHTML = "";
+  }
+}
+
+els.regionTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    activeHospitalRegion = tab.dataset.region || "uk";
+    els.regionTabs.forEach((t) => t.classList.toggle("active", t === tab));
+    if (els.hospitalSearch) els.hospitalSearch.value = "";
+    loadHospitals();
+  });
+});
+
+if (els.hospitalSearch) {
+  els.hospitalSearch.addEventListener("input", () => loadHospitals());
+}
+
 // Initialize on load
 (async function init() {
   initClinicBrandingFromUrl();
   if (window.ChatViviaJournal) {
     window.ChatViviaJournal.init((promptText) => sendMessage(promptText));
   }
+  loadHospitals();
   await loadLanguages();
   await startSession(true);
 })();
