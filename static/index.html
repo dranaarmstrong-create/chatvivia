@@ -31,6 +31,9 @@
             <option value="en">English</option>
           </select>
         </label>
+        <button id="journal-modal-btn" class="btn btn-ghost" type="button" title="PIN-encrypted health journal stored only on your device">
+          🔐 My Journal
+        </button>
         <button id="clinic-modal-btn" class="btn btn-ghost" type="button" title="Preview white-label branding & embed for clinics">
           🏥 For Clinics
         </button>
@@ -72,6 +75,9 @@
 
         <!-- Composer -->
         <form id="chat-form" class="composer">
+          <button id="upload-report-btn" class="btn btn-icon" type="button" title="Upload blood test, scan report, or clinic letter (PDF/photo)" aria-label="Upload medical report">
+            📎
+          </button>
           <button id="mic-btn" class="btn btn-icon" type="button" title="Speak your message" aria-label="Voice input">
             🎙️
           </button>
@@ -121,6 +127,9 @@
             <ul id="risk-screening"></ul>
           </div>
           <div class="card-actions">
+            <button id="upload-report-card-btn" class="btn btn-secondary btn-full" type="button">
+              🧪 Explain Blood Test / Scan (PDF or Photo)
+            </button>
             <button id="visit-prep-btn" class="btn btn-primary btn-full" type="button">
               📄 Doctor Visit Prep (PDF)
             </button>
@@ -250,6 +259,113 @@
     </div>
   </div>
 
+  <!-- Upload Blood Test / Scan Report Modal -->
+  <div id="report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="report-modal-title">🧪 Explain a Blood Test, Scan, or Clinic Letter</h2>
+          <p class="modal-subtitle">Plain-language educational breakdown in your chosen language — never a diagnosis.</p>
+        </div>
+        <button id="report-modal-close" class="icon-close" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <form id="report-form" class="modal-form">
+        <label>
+          <span>Report Type</span>
+          <select id="report-type-select" class="modal-select">
+            <option value="blood_test">Blood Test / Lab Results (e.g., CBC, CA-125, hormones)</option>
+            <option value="scan_report">Imaging / Scan Report (Mammogram, Ultrasound, MRI, CT)</option>
+            <option value="pathology_diagnosis">Pathology Report or Diagnosis Letter</option>
+            <option value="other">Other Medical Document</option>
+          </select>
+        </label>
+        <label>
+          <span>Upload PDF or Photo (max 10 MB)</span>
+          <input id="report-file-input" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" required />
+        </label>
+        <label>
+          <span>Optional Question (e.g., "What does BI-RADS 2 or CA-125 mean?")</span>
+          <input id="report-notes-input" type="text" placeholder="Ask anything specific about this report…" />
+        </label>
+        <p class="privacy-note-inline">
+          🔒 <strong>Zero server storage:</strong> Your file is analyzed in temporary memory and immediately discarded.
+        </p>
+        <p id="report-error" class="form-error hidden"></p>
+        <div class="modal-actions">
+          <button id="report-submit-btn" class="btn btn-primary" type="submit">Explain in Plain Language</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PIN-Encrypted On-Device Health Journal Modal -->
+  <div id="journal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="journal-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="journal-modal-title">🔐 My Private Health Journal</h2>
+          <p class="modal-subtitle">Encrypted with AES-256 strictly on this device — zero health data is stored on ChatVivia's servers.</p>
+        </div>
+        <button id="journal-modal-close" class="icon-close" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Locked / Setup View -->
+      <div id="journal-lock-view" class="journal-lock-box">
+        <h3 id="journal-lock-heading">Create a Private On-Device Journal</h3>
+        <p id="journal-lock-hint" class="modal-subtitle"></p>
+        <form id="journal-pin-form" class="modal-form">
+          <label>
+            <span>PIN or Passphrase (4+ characters)</span>
+            <input id="journal-pin-input" type="password" autocomplete="off" minlength="4" required />
+          </label>
+          <p id="journal-pin-error" class="form-error hidden"></p>
+          <div class="modal-actions">
+            <button id="journal-pin-submit" class="btn btn-primary" type="submit">🔐 Unlock</button>
+            <button id="journal-wipe-locked-btn" class="btn btn-ghost hidden" type="button">Forgot PIN? Wipe Journal</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Unlocked View -->
+      <div id="journal-unlocked-view" class="hidden">
+        <form id="journal-entry-form" class="modal-form journal-add-form">
+          <div class="form-row">
+            <label class="flex-1">
+              <span>Record Type</span>
+              <select id="journal-entry-type" class="modal-select">
+                <option value="blood_test">Blood Test / Labs</option>
+                <option value="scan_report">Scan / Imaging</option>
+                <option value="pathology_diagnosis">Diagnosis / Clinic Note</option>
+                <option value="symptom_log">Symptom Note</option>
+              </select>
+            </label>
+            <label>
+              <span>Date</span>
+              <input id="journal-entry-date" type="date" />
+            </label>
+          </div>
+          <label>
+            <span>Title (e.g., "Annual Mammogram" or "CA-125 &amp; CBC Labs")</span>
+            <input id="journal-entry-title" type="text" required />
+          </label>
+          <label>
+            <span>Results, Impressions, or Notes</span>
+            <textarea id="journal-entry-notes" rows="3" placeholder="Paste key numbers, scan impression, or symptoms…" required></textarea>
+          </label>
+          <div class="modal-actions">
+            <button class="btn btn-primary" type="submit">+ Save Encrypted Record</button>
+            <button id="journal-lock-now-btn" class="btn btn-ghost" type="button">🔒 Lock</button>
+            <button id="journal-wipe-btn" class="btn btn-ghost" type="button">🗑️ Wipe All</button>
+          </div>
+        </form>
+
+        <div id="journal-entries-list" class="journal-entries-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/journal.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

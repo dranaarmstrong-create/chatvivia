@@ -131,3 +131,14 @@ class VisitPrepResponse(BaseModel):
     screening_notes: List[str]
     questions_for_doctor: List[str]
     disclaimer: str
+
+
+class ReportAnalysisResponse(BaseModel):
+    session_id: str
+    report_type: str
+    filename: str
+    language: str
+    rtl: bool = False
+    explanation: str
+    disclaimer: str
+    mode: str

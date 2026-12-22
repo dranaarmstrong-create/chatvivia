@@ -1,5 +1,6 @@
 """Google Gemini Interactions API service with privacy-first store=False & Demo Mode fallback."""
 
+import base64
 import logging
 from typing import List, Optional
 
@@ -234,3 +235,74 @@ class GeminiService:
             "What preventive lifestyle steps or vaccinations (such as HPV vaccination, if eligible) do you recommend for me?"
         )
         return questions
+
+    def analyze_medical_report(
+        self,
+        file_bytes: bytes,
+        mime_type: str,
+        filename: str,
+        report_type: str,
+        notes: str = "",
+        language: str = "en",
+    ) -> str:
+        """Explain an uploaded blood test, scan report, or clinic letter in plain language (in-memory only, store=False)."""
+        lang_meta = get_language_meta(language)
+        t = get_translation(language)
+
+        report_labels = {
+            "blood_test": "Blood Test / Lab Results",
+            "scan_report": "Imaging / Scan Report (Ultrasound, Mammogram, MRI, CT)",
+            "pathology_diagnosis": "Pathology Report or Clinic Diagnosis Letter",
+            "other": "Medical Document",
+        }
+        readable_type = report_labels.get(report_type, "Medical Document")
+
+        if self._client is not None:
+            try:
+                b64 = base64.b64encode(file_bytes).decode("utf-8")
+                content_type = "document" if mime_type == "application/pdf" else "image"
+                prompt = (
+                    f"The user uploaded a **{readable_type}** (`{filename}`) for plain-language educational explanation.\n"
+                    f"User's question or note: {notes.strip() or 'Please explain this report clearly in plain language.'}\n\n"
+                    f"STRICT INSTRUCTIONS:\n"
+                    f"1. Respond ONLY in {lang_meta['name']} ({lang_meta['native_name']}).\n"
+                    f"2. NEVER diagnose cancer or any new condition, NEVER rule out cancer definitively, and NEVER prescribe treatment.\n"
+                    f"3. Structure your response cleanly with:\n"
+                    f"   - **Plain-Language Overview**: What this type of report measures or shows.\n"
+                    f"   - **Key Terms & Highlighted Values**: Explain any medical abbreviations, reference ranges, or findings shown on the page in calm, plain language.\n"
+                    f"   - **Questions to Ask Your Doctor**: 3–5 specific, practical questions the user can bring to their clinician.\n"
+                    f"4. Remind the user gently that only their doctor can interpret results in the context of their full medical history."
+                )
+
+                interaction = self._client.interactions.create(
+                    model=self.settings.gemini_model,
+                    input=[
+                        {"type": content_type, "mime_type": mime_type, "data": b64},
+                        {"type": "text", "text": prompt},
+                    ],
+                    system_instruction=SYSTEM_INSTRUCTION,
+                    store=False,  # Privacy-first: never retain uploaded medical documents
+                )
+                raw = (interaction.output_text or "").strip()
+                if raw:
+                    safe_text, _ = enforce_non_diagnostic_guardrails(raw)
+                    return safe_text
+            except Exception as exc:
+                logger.warning("Gemini multimodal report analysis failed; using structured fallback: %s", exc)
+
+        # Structured Demo Mode fallback (never fails even without an API key)
+        fallback = (
+            f"**Plain-Language Guide — {readable_type}** (`{filename}`)\n\n"
+            f"Your file was processed strictly in temporary memory and immediately discarded (never saved on our server). "
+            f"Here is how to review a **{readable_type}** with your doctor:\n\n"
+            f"- **Look for flagged values or summary impressions:** On lab reports, check items marked High (`H`), Low (`L`), or out of reference range. "
+            f"On imaging/scan reports (mammogram, ultrasound, MRI, CT), read the **Impression / Conclusion** section and any BI-RADS / O-RADS category.\n"
+            f"- **Context matters:** Many benign (non-cancerous) conditions — such as inflammation, cysts, fibroids, or hormonal shifts — can cause abnormal lab markers (like CA-125) or scan findings.\n"
+            f"- **Questions to ask your doctor:**\n"
+            f"  - What do the main findings or flagged values mean in the context of my overall health?\n"
+            f"  - Do I need any follow-up imaging, repeat blood tests, or a specialist referral?\n"
+            f"  - How soon should we review next steps together?\n\n"
+            f"{t['disclaimer']}"
+        )
+        safe_text, _ = enforce_non_diagnostic_guardrails(fallback)
+        return safe_text

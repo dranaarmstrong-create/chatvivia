@@ -52,6 +52,8 @@ const els = {
   chatMessages: document.getElementById("chat-messages"),
   quickReplies: document.getElementById("quick-replies"),
   chatForm: document.getElementById("chat-form"),
+  uploadReportBtn: document.getElementById("upload-report-btn"),
+  uploadReportCardBtn: document.getElementById("upload-report-card-btn"),
   micBtn: document.getElementById("mic-btn"),
   chatInput: document.getElementById("chat-input"),
   sendBtn: document.getElementById("send-btn"),
@@ -101,6 +103,15 @@ const els = {
   prepScreeningList: document.getElementById("prep-screening-list"),
   prepQuestionsList: document.getElementById("prep-questions-list"),
   prepDisclaimer: document.getElementById("prep-disclaimer"),
+  // Report Upload Modal
+  reportModal: document.getElementById("report-modal"),
+  reportModalClose: document.getElementById("report-modal-close"),
+  reportForm: document.getElementById("report-form"),
+  reportTypeSelect: document.getElementById("report-type-select"),
+  reportFileInput: document.getElementById("report-file-input"),
+  reportNotesInput: document.getElementById("report-notes-input"),
+  reportError: document.getElementById("report-error"),
+  reportSubmitBtn: document.getElementById("report-submit-btn"),
 };
 
 function currentUi() {
@@ -204,21 +215,39 @@ function speakText(rawText, btn) {
   window.speechSynthesis.speak(utter);
 }
 
-function appendMessage(role, content, isTyping = false) {
+function appendMessage(role, content, isTyping = false, savePayload = null) {
   const div = document.createElement("div");
   div.className = `message ${role}${isTyping ? " typing-indicator" : ""}`;
   div.innerHTML = isTyping ? escapeHtml(content) : formatMessageHtml(content);
 
-  if (role === "assistant" && !isTyping && "speechSynthesis" in window) {
+  if (role === "assistant" && !isTyping) {
     const footer = document.createElement("div");
     footer.className = "msg-footer";
-    const speakBtn = document.createElement("button");
-    speakBtn.type = "button";
-    speakBtn.className = "msg-speak-btn";
-    speakBtn.textContent = "🔊 Listen";
-    speakBtn.addEventListener("click", () => speakText(content, speakBtn));
-    footer.appendChild(speakBtn);
-    div.appendChild(footer);
+    footer.style.gap = "8px";
+
+    if (savePayload && window.ChatViviaJournal) {
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "msg-speak-btn";
+      saveBtn.textContent = "💾 Save to My Journal";
+      saveBtn.addEventListener("click", () => {
+        window.ChatViviaJournal.saveReportExplanation(savePayload);
+      });
+      footer.appendChild(saveBtn);
+    }
+
+    if ("speechSynthesis" in window) {
+      const speakBtn = document.createElement("button");
+      speakBtn.type = "button";
+      speakBtn.className = "msg-speak-btn";
+      speakBtn.textContent = "🔊 Listen";
+      speakBtn.addEventListener("click", () => speakText(content, speakBtn));
+      footer.appendChild(speakBtn);
+    }
+
+    if (footer.children.length > 0) {
+      div.appendChild(footer);
+    }
   }
 
   els.chatMessages.appendChild(div);
@@ -634,9 +663,71 @@ if (!SpeechRec) {
   });
 }
 
+// ---- Upload Lab / Scan Report Modal ----
+function openReportModal() {
+  els.reportError.classList.add("hidden");
+  els.reportModal.classList.remove("hidden");
+}
+
+els.uploadReportBtn.addEventListener("click", openReportModal);
+els.uploadReportCardBtn.addEventListener("click", openReportModal);
+els.reportModalClose.addEventListener("click", () => els.reportModal.classList.add("hidden"));
+els.reportModal.addEventListener("click", (e) => {
+  if (e.target === els.reportModal) els.reportModal.classList.add("hidden");
+});
+
+els.reportForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!state.sessionId || state.busy) return;
+  const file = els.reportFileInput.files && els.reportFileInput.files[0];
+  if (!file) return;
+
+  els.reportError.classList.add("hidden");
+  els.reportSubmitBtn.disabled = true;
+  els.reportSubmitBtn.textContent = "Analyzing in memory…";
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("report_type", els.reportTypeSelect.value);
+  formData.append("notes", els.reportNotesInput.value.trim());
+  formData.append("language", state.language);
+
+  try {
+    const res = await fetch(`/api/sessions/${state.sessionId}/analyze-report`, {
+      method: "POST",
+      body: formData,
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.detail || `Upload failed (${res.status})`);
+    }
+    els.reportModal.classList.add("hidden");
+    const notePreview = els.reportNotesInput.value.trim();
+    appendMessage(
+      "user",
+      `📎 Uploaded **${file.name}**${notePreview ? ` — "${notePreview}"` : ""}`
+    );
+    appendMessage("assistant", data.explanation, false, {
+      type: data.report_type,
+      title: file.name,
+      notes: data.explanation,
+    });
+    els.reportForm.reset();
+  } catch (err) {
+    els.reportError.textContent = err.message || "Could not analyze file. Please upload a PDF or image under 10 MB.";
+    els.reportError.classList.remove("hidden");
+  } finally {
+    els.reportSubmitBtn.disabled = false;
+    els.reportSubmitBtn.textContent = "Explain in Plain Language";
+  }
+});
+
 // Initialize on load
 (async function init() {
   initClinicBrandingFromUrl();
+  if (window.ChatViviaJournal) {
+    window.ChatViviaJournal.init((promptText) => sendMessage(promptText));
+  }
   await loadLanguages();
   await startSession(true);
 })();

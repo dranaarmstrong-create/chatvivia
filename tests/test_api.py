@@ -181,4 +181,38 @@ def test_screening_calendar_ics_export():
     assert missing.status_code == 404
 
 
+def test_analyze_report_endpoint_validation_and_demo_explanation():
+    client = TestClient(create_app())
+    sid = client.post("/api/sessions", json={"guided_mode": False, "language": "en"}).json()["session_id"]
+
+    # Valid PDF upload
+    res = client.post(
+        f"/api/sessions/{sid}/analyze-report",
+        data={"report_type": "blood_test", "notes": "Explain CA-125"},
+        files={"file": ("labs.pdf", b"%PDF-1.4 fake pdf bytes", "application/pdf")},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["report_type"] == "blood_test"
+    assert body["filename"] == "labs.pdf"
+    assert "temporary memory" in body["explanation"].lower() or "doctor" in body["explanation"].lower()
+
+    # Unsupported MIME type rejected with 400
+    bad = client.post(
+        f"/api/sessions/{sid}/analyze-report",
+        data={"report_type": "other"},
+        files={"file": ("script.txt", b"hello", "text/plain")},
+    )
+    assert bad.status_code == 400
+
+    # Unknown session rejected with 404
+    missing = client.post(
+        "/api/sessions/nonexistent/analyze-report",
+        data={"report_type": "blood_test"},
+        files={"file": ("labs.pdf", b"%PDF-1.4", "application/pdf")},
+    )
+    assert missing.status_code == 404
+
+
+
 

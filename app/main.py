@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -12,17 +12,28 @@ from app.calendar_export import build_screening_ics
 from app.config import get_settings
 from app.conversation import ConversationManager
 from app.gemini_service import GeminiService
-from app.i18n import SUPPORTED_LANGUAGES, TRANSLATIONS
+from app.i18n import SUPPORTED_LANGUAGES, TRANSLATIONS, get_language_meta, get_translation, normalize_language
 from app.knowledge_base import recommend_articles
 from app.models import (
     AwarenessArticle,
     CancerTopic,
+    ChatMessage,
     ChatRequest,
     ChatResponse,
+    ReportAnalysisResponse,
     StartSessionRequest,
     VisitPrepRequest,
     VisitPrepResponse,
 )
+
+ALLOWED_REPORT_MIMES = {
+    "application/pdf",
+    "image/png",
+    "image/jpeg",
+    "image/jpg",
+    "image/webp",
+}
+MAX_REPORT_BYTES = 10 * 1024 * 1024  # 10 MB
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -114,6 +125,62 @@ def create_app() -> FastAPI:
             headers={
                 "Content-Disposition": 'attachment; filename="chatvivia-screening-reminders.ics"'
             },
+        )
+
+    @app.post("/api/sessions/{session_id}/analyze-report", response_model=ReportAnalysisResponse)
+    async def analyze_report(
+        session_id: str,
+        file: UploadFile = File(...),
+        report_type: str = Form("blood_test"),
+        notes: str = Form(""),
+        language: Optional[str] = Form(None),
+    ):
+        state = manager.get_session(session_id)
+        if state is None:
+            raise HTTPException(status_code=404, detail="Session not found.")
+
+        mime = (file.content_type or "").lower()
+        if mime not in ALLOWED_REPORT_MIMES:
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported file type. Please upload a PDF, PNG, JPG, or WEBP image.",
+            )
+
+        file_bytes = await file.read()
+        if not file_bytes:
+            raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+        if len(file_bytes) > MAX_REPORT_BYTES:
+            raise HTTPException(status_code=413, detail="File too large (maximum 10 MB).")
+
+        lang = normalize_language(language or state.language)
+        meta = get_language_meta(lang)
+        t = get_translation(lang)
+        safe_filename = (file.filename or "medical-report")[:120]
+
+        explanation = gemini_service.analyze_medical_report(
+            file_bytes=file_bytes,
+            mime_type="image/jpeg" if mime == "image/jpg" else mime,
+            filename=safe_filename,
+            report_type=report_type,
+            notes=notes,
+            language=lang,
+        )
+
+        # Keep a lightweight text note in temporary RAM session for follow-up chat continuity
+        state.messages.append(
+            ChatMessage(role="user", content=f"[Uploaded {report_type}: {safe_filename}] {notes}".strip())
+        )
+        state.messages.append(ChatMessage(role="assistant", content=explanation))
+
+        return ReportAnalysisResponse(
+            session_id=session_id,
+            report_type=report_type,
+            filename=safe_filename,
+            language=lang,
+            rtl=meta["rtl"],
+            explanation=explanation,
+            disclaimer=t["disclaimer"],
+            mode=gemini_service.active_mode,
         )
 
     @app.get("/api/knowledge/articles", response_model=List[AwarenessArticle])

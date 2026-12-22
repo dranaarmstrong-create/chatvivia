@@ -662,12 +662,113 @@ body {
 }
 
 .modal-form input[type="text"],
-.modal-form input[type="url"] {
+.modal-form input[type="url"],
+.modal-form input[type="password"],
+.modal-form input[type="date"],
+.modal-form input[type="file"],
+.modal-form textarea,
+.modal-select {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 9px 12px;
   font-size: 0.9rem;
   color: var(--text);
+  background: #fff;
+  font-family: inherit;
+}
+
+.privacy-note-inline {
+  font-size: 0.8rem;
+  color: var(--accent-sage);
+  background: var(--accent-sage-soft);
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.form-error {
+  font-size: 0.82rem;
+  color: var(--alert-rose);
+  background: var(--alert-rose-soft);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.journal-lock-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.journal-add-form {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.journal-entries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.journal-empty {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 18px 10px;
+}
+
+.journal-entry-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fdfbfc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.journal-entry-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+}
+
+.journal-tag {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.journal-date {
+  color: var(--text-muted);
+}
+
+.journal-entry-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.journal-entry-notes {
+  font-size: 0.84rem;
+  color: var(--text);
+  white-space: pre-wrap;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.journal-entry-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.danger-link {
+  color: var(--alert-rose);
 }
 
 .modal-form input[type="color"] {
