@@ -20,14 +20,20 @@ class GeminiService:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self._client = None
+        self._beta_client = None
         if not settings.is_demo_mode:
             try:
                 from google import genai  # type: ignore
 
                 self._client = genai.Client(api_key=settings.gemini_api_key)
+                self._beta_client = genai.Client(
+                    api_key=settings.gemini_api_key,
+                    http_options={"api_version": "v1beta"},
+                )
             except Exception as exc:  # pragma: no cover - defensive init
                 logger.warning("Failed to initialize google-genai client; falling back to demo mode: %s", exc)
                 self._client = None
+                self._beta_client = None
 
     @property
     def active_mode(self) -> str:
@@ -308,10 +314,14 @@ class GeminiService:
         safe_text, _ = enforce_non_diagnostic_guardrails(fallback)
         return safe_text
 
-    def synthesize_speech(self, text: str, language: str = "en") -> Optional[Tuple[bytes, str]]:
-        """Generate warm, natural neural speech via Gemini 3.8 TTS (v1beta, store=False)."""
-        if self._client is None:
-            return None
+    def synthesize_speech(self, text: str, language: str = "en") -> Tuple[Optional[bytes], str, Optional[str]]:
+        """Generate warm, natural neural speech via Gemini 3.8 TTS (v1beta).
+
+        Returns (audio_bytes_or_none, mime_type, error_message_or_none).
+        """
+        client = self._beta_client or self._client
+        if client is None:
+            return None, "audio/wav", "Demo Mode (no API key configured)"
 
         # Strip markdown symbols so the voice reads naturally
         clean = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
@@ -320,7 +330,7 @@ class GeminiService:
         clean = re.sub(r"^\s*[-•]\s*", "", clean, flags=re.MULTILINE)
         clean = re.sub(r"\s+", " ", clean).strip()
         if not clean:
-            return None
+            return None, "audio/wav", "Empty text"
 
         lang_meta = get_language_meta(language)
         style = (
@@ -328,33 +338,52 @@ class GeminiService:
             f"clearly, and naturally in {lang_meta['name']} at a comfortable conversational pace"
         )
 
-        try:
-            interaction = self._client.interactions.create(
-                api_version="v1beta",
-                model=self.settings.gemini_tts_model,
-                input=[{
-                    "type": "user_input",
-                    "content": [{
-                        "type": "text",
-                        "text": clean[:3000],
-                        "annotations": [{
-                            "type": "speech_metadata",
-                            "style": style,
+        # Try configured model first, then fallback to gemini-3.8-flash-tts
+        models_to_try = [self.settings.gemini_tts_model]
+        if "gemini-3.8-flash-tts" not in models_to_try:
+            models_to_try.append("gemini-3.8-flash-tts")
+
+        last_error = "TTS failed"
+        for model_name in models_to_try:
+            for use_store_false in (True, False):
+                try:
+                    kwargs = {
+                        "model": model_name,
+                        "input": [{
+                            "type": "user_input",
+                            "content": [{
+                                "type": "text",
+                                "text": clean[:3000],
+                                "annotations": [{
+                                    "type": "speech_metadata",
+                                    "style": style,
+                                }],
+                            }],
                         }],
-                    }],
-                }],
-                response_format={"type": "audio"},
-                generation_config={
-                    "speech_config": [
-                        {"voice": self.settings.gemini_tts_voice},
-                    ]
-                },
-                store=False,
-            )
-            if interaction.output_audio and interaction.output_audio.data:
-                audio_bytes = base64.b64decode(interaction.output_audio.data)
-                mime_type = interaction.output_audio.mime_type or "audio/wav"
-                return audio_bytes, mime_type
-        except Exception as exc:
-            logger.warning("Gemini TTS synthesis failed: %s", exc)
-        return None
+                        "response_format": {"type": "audio"},
+                        "generation_config": {
+                            "speech_config": [
+                                {"voice": self.settings.gemini_tts_voice},
+                            ]
+                        },
+                    }
+                    if use_store_false:
+                        kwargs["store"] = False
+
+                    interaction = client.interactions.create(**kwargs)
+                    audio = getattr(interaction, "output_audio", None)
+                    if audio and getattr(audio, "data", None):
+                        raw_data = audio.data
+                        audio_bytes = (
+                            raw_data
+                            if isinstance(raw_data, bytes)
+                            else base64.b64decode(raw_data)
+                        )
+                        mime_type = getattr(audio, "mime_type", None) or "audio/wav"
+                        return audio_bytes, mime_type, None
+                    last_error = f"{model_name}: empty output_audio"
+                except Exception as exc:
+                    last_error = f"{model_name}: {type(exc).__name__}: {str(exc)[:180]}"
+                    logger.warning("Gemini TTS attempt failed (%s): %s", model_name, exc)
+
+        return None, "audio/wav", last_error

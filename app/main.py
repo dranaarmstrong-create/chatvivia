@@ -203,13 +203,14 @@ def create_app() -> FastAPI:
 
     @app.post("/api/tts")
     def text_to_speech(payload: TTSRequest):
-        result = gemini_service.synthesize_speech(payload.text, language=payload.language)
-        if result is None:
+        audio_bytes, mime_type, err = gemini_service.synthesize_speech(
+            payload.text, language=payload.language
+        )
+        if audio_bytes is None:
             raise HTTPException(
                 status_code=503,
-                detail="Neural voice synthesis unavailable in Demo Mode.",
+                detail=err or "Neural voice synthesis unavailable.",
             )
-        audio_bytes, mime_type = result
         return Response(content=audio_bytes, media_type=mime_type)
 
     if STATIC_DIR.exists():
