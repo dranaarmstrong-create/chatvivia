@@ -227,7 +227,7 @@ def test_hospitals_directory_endpoint():
 
     all_res = client.get("/api/hospitals")
     assert all_res.status_code == 200
-    assert len(all_res.json()) == 17
+    assert len(all_res.json()) == 19
 
     for region in ("uk", "europe", "usa"):
         r = client.get("/api/hospitals", params={"region": region})
@@ -241,7 +241,9 @@ def test_hospitals_directory_endpoint():
     assert "Royal Marsden" in search[0]["name"]
 
     serbia = client.get("/api/hospitals", params={"q": "serbia"}).json()
-    assert len(serbia) == 2
+    assert len(serbia) == 4
+    gak = client.get("/api/hospitals", params={"q": "gak"}).json()
+    assert len(gak) == 2
 
 
 

@@ -125,6 +125,24 @@ CANCER_HOSPITALS: List[CancerHospital] = [
         url="https://www.onk.ns.ac.rs",
         focus="Leading regional specialist oncology institute (Institut za onkologiju Vojvodine) for diagnostics & women's oncology.",
     ),
+    CancerHospital(
+        id="eu-gak-narodni-front",
+        name='GAK "Narodni front" (Gynecology & Obstetrics Clinic)',
+        region="europe",
+        city="Belgrade",
+        country="Serbia",
+        url="https://gakfront.org",
+        focus="Leading specialist women's health & gynecologic oncology clinic in Belgrade (Kraljice Natalije 62).",
+    ),
+    CancerHospital(
+        id="eu-gak-visegradska",
+        name="GAK Višegradska — University Clinical Center of Serbia (UKCS)",
+        region="europe",
+        city="Belgrade",
+        country="Serbia",
+        url="https://kcs.ac.rs/klinika-za-ginekologiju-i-akuserstvo/",
+        focus="Clinic for Gynecology & Obstetrics (Klinika za ginekologiju i akušerstvo UKCS) — gynecologic oncology & screening.",
+    ),
     # --- United States ---
     CancerHospital(
         id="us-md-anderson",
