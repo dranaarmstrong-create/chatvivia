@@ -107,6 +107,24 @@ CANCER_HOSPITALS: List[CancerHospital] = [
         url="https://www.nki.nl",
         focus="Dedicated cancer hospital combining rapid diagnostics, genetics, and precision oncology.",
     ),
+    CancerHospital(
+        id="eu-iors-serbia",
+        name="Institute for Oncology and Radiology of Serbia (IORS)",
+        region="europe",
+        city="Belgrade",
+        country="Serbia",
+        url="https://www.ncrc.ac.rs",
+        focus="Serbia's national reference oncology institute (Institut za onkologiju i radiologiju Srbije) for breast & gynecological cancers.",
+    ),
+    CancerHospital(
+        id="eu-iov-serbia",
+        name="Oncology Institute of Vojvodina (IOV)",
+        region="europe",
+        city="Sremska Kamenica (Novi Sad)",
+        country="Serbia",
+        url="https://www.onk.ns.ac.rs",
+        focus="Leading regional specialist oncology institute (Institut za onkologiju Vojvodine) for diagnostics & women's oncology.",
+    ),
     # --- United States ---
     CancerHospital(
         id="us-md-anderson",
