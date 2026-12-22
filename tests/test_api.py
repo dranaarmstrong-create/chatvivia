@@ -246,6 +246,18 @@ def test_hospitals_directory_endpoint():
     assert len(gak) == 2
 
 
+def test_tts_endpoint_demo_fallback_and_validation():
+    client = TestClient(create_app())
+    # In local test environment without GEMINI_API_KEY, returns 503 so client uses browser fallback
+    res = client.post("/api/tts", json={"text": "Hello from ChatVivia", "language": "en"})
+    assert res.status_code == 503
+
+    # Empty text rejected with 422
+    bad = client.post("/api/tts", json={"text": "", "language": "en"})
+    assert bad.status_code == 422
+
+
+
 
 
 

@@ -23,6 +23,7 @@ from app.models import (
     ChatResponse,
     ReportAnalysisResponse,
     StartSessionRequest,
+    TTSRequest,
     VisitPrepRequest,
     VisitPrepResponse,
 )
@@ -199,6 +200,17 @@ def create_app() -> FastAPI:
         q: str = Query(default=""),
     ):
         return filter_hospitals(region=region, query=q)
+
+    @app.post("/api/tts")
+    def text_to_speech(payload: TTSRequest):
+        result = gemini_service.synthesize_speech(payload.text, language=payload.language)
+        if result is None:
+            raise HTTPException(
+                status_code=503,
+                detail="Neural voice synthesis unavailable in Demo Mode.",
+            )
+        audio_bytes, mime_type = result
+        return Response(content=audio_bytes, media_type=mime_type)
 
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

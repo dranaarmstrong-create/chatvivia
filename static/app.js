@@ -26,6 +26,8 @@ const state = {
   busy: false,
   listening: false,
   activeSpeakBtn: null,
+  activeAudio: null,
+  ttsCache: new Map(),
 };
 
 const STEP_INDEX = {
@@ -193,31 +195,101 @@ function formatMessageHtml(text) {
 }
 
 function stopSpeaking() {
+  if (state.activeAudio) {
+    state.activeAudio.pause();
+    state.activeAudio.currentTime = 0;
+    state.activeAudio = null;
+  }
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
   if (state.activeSpeakBtn) {
     state.activeSpeakBtn.textContent = "🔊 Listen";
+    state.activeSpeakBtn.disabled = false;
     state.activeSpeakBtn = null;
   }
 }
 
-function speakText(rawText, btn) {
-  if (!("speechSynthesis" in window)) return;
+function pickBestBrowserVoice(locale) {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const langPrefix = locale.split("-")[0].toLowerCase();
+  const preferredNames = [
+    "Samantha",
+    "Karen",
+    "Moira",
+    "Tessa",
+    "Google US English",
+    "Google UK English Female",
+    "Microsoft Aria",
+    "Natural",
+    "Enhanced",
+    "Premium",
+  ];
+  const matching = voices.filter((v) => (v.lang || "").toLowerCase().startsWith(langPrefix));
+  for (const name of preferredNames) {
+    const found = matching.find((v) => v.name.includes(name));
+    if (found) return found;
+  }
+  return matching[0] || null;
+}
+
+async function speakText(rawText, btn) {
   if (state.activeSpeakBtn === btn) {
     stopSpeaking();
     return;
   }
   stopSpeaking();
-  const plain = rawText.replace(/\*\*/g, "").replace(/\*/g, "").replace(/#+\s?/g, "");
-  const utter = new SpeechSynthesisUtterance(plain);
-  utter.lang = SPEECH_LOCALES[state.language] || "en-US";
-  utter.rate = 0.98;
-  utter.onend = () => stopSpeaking();
-  utter.onerror = () => stopSpeaking();
+
   state.activeSpeakBtn = btn;
-  btn.textContent = "⏹ Stop";
-  window.speechSynthesis.speak(utter);
+  const cacheKey = `${state.language}::${rawText}`;
+
+  try {
+    let audioUrl = state.ttsCache.get(cacheKey);
+    if (!audioUrl) {
+      btn.textContent = "⏳ Preparing voice…";
+      btn.disabled = true;
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: rawText, language: state.language }),
+      });
+      if (!res.ok) throw new Error("TTS fallback");
+      const blob = await res.blob();
+      audioUrl = URL.createObjectURL(blob);
+      state.ttsCache.set(cacheKey, audioUrl);
+    }
+
+    // User may have clicked Stop or switched messages while loading
+    if (state.activeSpeakBtn !== btn) return;
+
+    const audio = new Audio(audioUrl);
+    state.activeAudio = audio;
+    btn.disabled = false;
+    btn.textContent = "⏹ Stop";
+    audio.onended = () => stopSpeaking();
+    audio.onerror = () => stopSpeaking();
+    await audio.play();
+    return;
+  } catch {
+    // Graceful fallback to best available browser voice if in Demo Mode
+    btn.disabled = false;
+    if (!("speechSynthesis" in window)) {
+      stopSpeaking();
+      return;
+    }
+    const plain = rawText.replace(/\*\*/g, "").replace(/\*/g, "").replace(/#+\s?/g, "");
+    const utter = new SpeechSynthesisUtterance(plain);
+    const locale = SPEECH_LOCALES[state.language] || "en-US";
+    utter.lang = locale;
+    const bestVoice = pickBestBrowserVoice(locale);
+    if (bestVoice) utter.voice = bestVoice;
+    utter.rate = 0.96;
+    utter.onend = () => stopSpeaking();
+    utter.onerror = () => stopSpeaking();
+    btn.textContent = "⏹ Stop";
+    window.speechSynthesis.speak(utter);
+  }
 }
 
 function appendMessage(role, content, isTyping = false, savePayload = null) {
@@ -241,14 +313,12 @@ function appendMessage(role, content, isTyping = false, savePayload = null) {
       footer.appendChild(saveBtn);
     }
 
-    if ("speechSynthesis" in window) {
-      const speakBtn = document.createElement("button");
-      speakBtn.type = "button";
-      speakBtn.className = "msg-speak-btn";
-      speakBtn.textContent = "🔊 Listen";
-      speakBtn.addEventListener("click", () => speakText(content, speakBtn));
-      footer.appendChild(speakBtn);
-    }
+    const speakBtn = document.createElement("button");
+    speakBtn.type = "button";
+    speakBtn.className = "msg-speak-btn";
+    speakBtn.textContent = "🔊 Listen";
+    speakBtn.addEventListener("click", () => speakText(content, speakBtn));
+    footer.appendChild(speakBtn);
 
     if (footer.children.length > 0) {
       div.appendChild(footer);

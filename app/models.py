@@ -142,3 +142,8 @@ class ReportAnalysisResponse(BaseModel):
     explanation: str
     disclaimer: str
     mode: str
+
+
+class TTSRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=3500)
+    language: str = "en"

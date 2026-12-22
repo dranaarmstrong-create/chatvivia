@@ -2,7 +2,8 @@
 
 import base64
 import logging
-from typing import List, Optional
+import re
+from typing import List, Optional, Tuple
 
 from app.config import Settings
 from app.guardrails import SYSTEM_INSTRUCTION, enforce_non_diagnostic_guardrails
@@ -306,3 +307,54 @@ class GeminiService:
         )
         safe_text, _ = enforce_non_diagnostic_guardrails(fallback)
         return safe_text
+
+    def synthesize_speech(self, text: str, language: str = "en") -> Optional[Tuple[bytes, str]]:
+        """Generate warm, natural neural speech via Gemini 3.8 TTS (v1beta, store=False)."""
+        if self._client is None:
+            return None
+
+        # Strip markdown symbols so the voice reads naturally
+        clean = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+        clean = re.sub(r"\*(.+?)\*", r"\1", clean)
+        clean = re.sub(r"^#+\s*", "", clean, flags=re.MULTILINE)
+        clean = re.sub(r"^\s*[-•]\s*", "", clean, flags=re.MULTILINE)
+        clean = re.sub(r"\s+", " ", clean).strip()
+        if not clean:
+            return None
+
+        lang_meta = get_language_meta(language)
+        style = (
+            f"warm, calm, empathetic, and reassuring female healthcare educator speaking gently, "
+            f"clearly, and naturally in {lang_meta['name']} at a comfortable conversational pace"
+        )
+
+        try:
+            interaction = self._client.interactions.create(
+                api_version="v1beta",
+                model=self.settings.gemini_tts_model,
+                input=[{
+                    "type": "user_input",
+                    "content": [{
+                        "type": "text",
+                        "text": clean[:3000],
+                        "annotations": [{
+                            "type": "speech_metadata",
+                            "style": style,
+                        }],
+                    }],
+                }],
+                response_format={"type": "audio"},
+                generation_config={
+                    "speech_config": [
+                        {"voice": self.settings.gemini_tts_voice},
+                    ]
+                },
+                store=False,
+            )
+            if interaction.output_audio and interaction.output_audio.data:
+                audio_bytes = base64.b64decode(interaction.output_audio.data)
+                mime_type = interaction.output_audio.mime_type or "audio/wav"
+                return audio_bytes, mime_type
+        except Exception as exc:
+            logger.warning("Gemini TTS synthesis failed: %s", exc)
+        return None
