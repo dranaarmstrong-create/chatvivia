@@ -338,10 +338,10 @@ class GeminiService:
             f"clearly, and naturally in {lang_meta['name']} at a comfortable conversational pace"
         )
 
-        # Try configured model first, then fallback to gemini-3.8-flash-tts
+        # Try flagship expressive model first, then fallback to lite TTS
         models_to_try = [self.settings.gemini_tts_model]
-        if "gemini-3.8-flash-tts" not in models_to_try:
-            models_to_try.append("gemini-3.8-flash-tts")
+        if "gemini-3.8-flash-lite-tts" not in models_to_try:
+            models_to_try.append("gemini-3.8-flash-lite-tts")
 
         last_error = "TTS failed"
         for model_name in models_to_try:

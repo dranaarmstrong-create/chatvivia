@@ -272,23 +272,13 @@ async function speakText(rawText, btn) {
     await audio.play();
     return;
   } catch {
-    // Graceful fallback to best available browser voice if in Demo Mode
+    // Never blast the robotic browser voice — show a clean retry state instead
+    state.activeSpeakBtn = null;
     btn.disabled = false;
-    if (!("speechSynthesis" in window)) {
-      stopSpeaking();
-      return;
-    }
-    const plain = rawText.replace(/\*\*/g, "").replace(/\*/g, "").replace(/#+\s?/g, "");
-    const utter = new SpeechSynthesisUtterance(plain);
-    const locale = SPEECH_LOCALES[state.language] || "en-US";
-    utter.lang = locale;
-    const bestVoice = pickBestBrowserVoice(locale);
-    if (bestVoice) utter.voice = bestVoice;
-    utter.rate = 0.96;
-    utter.onend = () => stopSpeaking();
-    utter.onerror = () => stopSpeaking();
-    btn.textContent = "⏹ Stop";
-    window.speechSynthesis.speak(utter);
+    btn.textContent = "🔊 Retry Listen";
+    setTimeout(() => {
+      if (btn.textContent === "🔊 Retry Listen") btn.textContent = "🔊 Listen";
+    }, 3000);
   }
 }
 
